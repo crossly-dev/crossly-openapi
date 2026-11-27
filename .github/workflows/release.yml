@@ -1,0 +1,119 @@
+# Snapshot the public Crossly OpenAPI specs and release them, with signed build provenance.
+#
+# Daily and on dispatch: scripts/sync.mjs fetches https://crossly.net/openapi/{seller,buyer}.json and compares the
+# sha256 of their canonical JSON with state.json. Only when it changed: write openapi/*.json + *.yaml, the CHANGELOG
+# entry (operations/models added, changed, removed) and the next version, commit and tag with this repository's
+# own GITHUB_TOKEN, publish a GitHub Release whose spec files carry SLSA provenance, and redeploy the reference site.
+name: release
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Release even when the specs are unchanged
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      tag: ${{ steps.sync.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - id: sync
+        env:
+          FORCE: ${{ inputs.force && 'true' || 'false' }}
+        run: node scripts/sync.mjs
+      - name: lint (structural errors block the release; style is reported)
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/lint.mjs
+      - name: commit and tag
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.sync.outputs.tag }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add openapi state.json CHANGELOG.md
+          git commit -q -m "$TAG: Crossly OpenAPI specs" -m "$(head -c 4000 release-notes.md)"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin HEAD:main
+          git push origin "$TAG"
+      - if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            openapi/
+            release-notes.md
+          retention-days: 30
+
+  publish:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: checksums
+        working-directory: openapi
+        run: sha256sum seller.json seller.yaml buyer.json buyer.yaml | tee SHA256SUMS
+      # gh attestation verify seller.json --repo crossly-dev/crossly-openapi
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            openapi/seller.json
+            openapi/seller.yaml
+            openapi/buyer.json
+            openapi/buyer.yaml
+            openapi/SHA256SUMS
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.sync.outputs.tag }}
+        run: |
+          {
+            cat release-notes.md
+            echo
+            echo '---'
+            echo
+            echo "Verify a download: \`gh attestation verify seller.json --repo $GITHUB_REPOSITORY\`"
+          } > notes.md
+          gh release create "$TAG" openapi/seller.json openapi/seller.yaml openapi/buyer.json openapi/buyer.yaml openapi/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --verify-tag --latest
+
+  docs:
+    needs: [sync, publish]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.sync.outputs.tag }}

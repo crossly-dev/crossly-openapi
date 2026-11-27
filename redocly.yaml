@@ -1,0 +1,7 @@
+# Lint config for scripts/lint.mjs.
+#
+# The full `recommended` ruleset runs so the report is useful, but only structural validity blocks CI:
+# scripts/lint.mjs fails on `struct` and `no-unresolved-refs` problems and reports everything else (style, missing
+# descriptions, example hygiene) as warnings in the job summary.
+extends:
+  - recommended

@@ -1,0 +1,38 @@
+# Checks on every push and pull request: the committed specs are valid OpenAPI (style is reported, not enforced),
+# the YAML copies match the JSON, the sync script still runs against the live specs, and the reference site builds.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: lint committed specs
+        if: hashFiles('openapi/seller.json') != ''
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/lint.mjs
+      - name: YAML copies match the JSON
+        if: hashFiles('openapi/seller.json') != ''
+        run: node scripts/check-yaml.mjs
+      - name: site builds
+        if: hashFiles('openapi/seller.json') != ''
+        run: node scripts/build-site.mjs && ls -la _site _site/openapi
+      - name: sync dry run against the live specs
+        run: |
+          node scripts/sync.mjs
+          git status --short

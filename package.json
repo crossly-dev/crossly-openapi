@@ -1,0 +1,22 @@
+{
+  "name": "crossly-openapi",
+  "private": true,
+  "description": "Tooling for the versioned Crossly OpenAPI specs: sync, lint, reference site.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "lint": "node scripts/lint.mjs",
+    "site": "node scripts/build-site.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.84.0",
+    "@scalar/api-reference": "1.85.0"
+  }
+}
