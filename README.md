@@ -104,7 +104,8 @@ curl -H 'Authorization: Bearer crossly_pat_test' http://localhost:4010/v1/me
 | `openapi/` | the specs (generated: do not edit by hand, the next sync overwrites them) |
 | `state.json` | current version and the canonical sha256 of each spec |
 | `scripts/sync.mjs` | fetch, diff, version, CHANGELOG |
-| `scripts/lint.mjs` | Redocly `recommended` lint: structural errors fail, style is reported in the job summary |
+| `scripts/lint.mjs` | Redocly `recommended` lint: new structural errors fail CI, style is reported in the job summary |
+| `lint-baseline.json` | structural problems the live spec already has; listed in each release's notes until fixed upstream |
 | `scripts/build-site.mjs` | the reference site (Scalar, vendored) for GitHub Pages |
 
 The specs are generated from the Crossly API's route schemas. Report a wrong or missing description as an

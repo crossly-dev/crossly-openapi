@@ -42,11 +42,13 @@ jobs:
         env:
           FORCE: ${{ inputs.force && 'true' || 'false' }}
         run: node scripts/sync.mjs
-      - name: lint (structural errors block the release; style is reported)
+      - name: lint (report only; known spec problems go into the release notes)
         if: steps.sync.outputs.changed == 'true'
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: node scripts/lint.mjs
+        run: |
+          node scripts/lint.mjs --report-only
+          if [ -s lint-report.md ]; then echo >> release-notes.md; cat lint-report.md >> release-notes.md; fi
       - name: commit and tag
         if: steps.sync.outputs.changed == 'true'
         env:

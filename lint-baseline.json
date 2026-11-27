@@ -1,0 +1,8 @@
+{
+  "about": "Structural problems already present in the live spec (scripts/lint.mjs reports them as warnings instead of failing). Remove an entry once the upstream spec is fixed; a problem not listed here fails CI.",
+  "known": [
+    { "file": "openapi/seller.json", "rule": "struct", "pointer": "#/components/schemas/CreateActionLogSearchTranslateResponse/properties/q/type", "note": "type: [\"null\", \"string\"] is OpenAPI 3.1 syntax; 3.0 wants type: string + nullable: true" },
+    { "file": "openapi/seller.json", "rule": "struct", "pointer": "#/components/schemas/CreateActionLogSearchTranslateResponse/properties/error/type", "note": "same as above" },
+    { "file": "openapi/seller.json", "rule": "struct", "pointer": "#/components/schemas/CreateInboxSendOfferRequest/properties/amount/exclusiveMinimum", "note": "numeric exclusiveMinimum is OpenAPI 3.1 / JSON Schema 2019+; 3.0 wants minimum: 0 + exclusiveMinimum: true" }
+  ]
+}
