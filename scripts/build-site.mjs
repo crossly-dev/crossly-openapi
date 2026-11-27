@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, '_site');
 const require = createRequire(import.meta.url);
-const scalarDir = dirname(require.resolve('@scalar/api-reference/package.json'));
+// The package's exports map hides package.json, so locate it on disk.
+const scalarDir = join(dirname(require.resolve('@scalar/api-reference')).split('node_modules')[0], 'node_modules', '@scalar', 'api-reference');
 const scalarVersion = JSON.parse(readFileSync(join(scalarDir, 'package.json'), 'utf8')).version;
 const state = JSON.parse(readFileSync(join(ROOT, 'state.json'), 'utf8'));
 const version = state.version ?? 'unreleased';
