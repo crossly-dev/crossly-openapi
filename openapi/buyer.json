@@ -272,8 +272,8 @@
             "type": "string",
             "enum": [
               "buyer",
-              "viewer",
               "owner",
+              "viewer",
               "accounts_payable"
             ]
           },
@@ -307,8 +307,8 @@
             "type": "string",
             "enum": [
               "buyer",
-              "viewer",
               "owner",
+              "viewer",
               "accounts_payable"
             ]
           },
@@ -1732,9 +1732,9 @@
           "status": {
             "type": "string",
             "enum": [
+              "expired",
               "accepted",
               "declined",
-              "expired",
               "requested",
               "withdrawn",
               "answered"
@@ -2036,6 +2036,34 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerAgentSessionActRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "price",
+              "offer",
+              "cart",
+              "buy",
+              "save",
+              "alert",
+              "registry",
+              "offer_confirm"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerAgentSessionActResponse": {
         "type": "object",
         "properties": {
@@ -2317,6 +2345,27 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerAgentSessionReactRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string",
+            "enum": [
+              "like",
+              "dislike"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "slug",
+          "reaction"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerAgentSessionResponse": {
         "type": "object",
         "properties": {
@@ -2483,8 +2532,8 @@
           "kind": {
             "type": "string",
             "enum": [
-              "return",
               "cancel",
+              "return",
               "dispute"
             ]
           },
@@ -2515,6 +2564,19 @@
         "additionalProperties": false,
         "nullable": true,
         "description": "An action waiting on the buyer's \"yes\" (a return, a dispute, a cancel request) — orders.ts."
+      },
+      "CreateBuyerAgentSessionTurnRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "imageBase64": {
+            "type": "string",
+            "description": "\"Find me this\": a photo, base64 (a data: prefix is fine). Clients downscale to ~1024px first."
+          }
+        },
+        "additionalProperties": false
       },
       "CreateBuyerAgentSessionTurnResponse": {
         "type": "object",
@@ -3030,6 +3092,36 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerBoardItemRequest": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerBoardRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerBoardResponse": {
         "type": "object",
         "properties": {
@@ -3140,6 +3232,21 @@
           "id",
           "quantity",
           "unitPriceCents"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerCartOptimizerRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "fewestPackages": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
         ],
         "additionalProperties": false
       },
@@ -3260,6 +3367,21 @@
         ],
         "additionalProperties": false,
         "nullable": true
+      },
+      "CreateBuyerCartQuoteRequest": {
+        "type": "object",
+        "properties": {
+          "shippingServiceBySeller": {
+            "type": "object",
+            "description": "Seller user id → shipping service id (from a previous quote's shippingOptions).",
+            "additionalProperties": {}
+          },
+          "registryToken": {
+            "type": "string",
+            "description": "A gift off a registry (GET /v1/buyer/registry/:token): ships to the registrant, whose address is never returned."
+          }
+        },
+        "additionalProperties": false
       },
       "CreateBuyerCartQuoteResponse": {
         "type": "object",
@@ -3622,6 +3744,84 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerCatalogListingRentalRequest": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          },
+          "shipTo": {
+            "$ref": "#/components/schemas/CreateBuyerCatalogListingRentalRequestShipTo"
+          },
+          "addressId": {
+            "type": "string"
+          },
+          "damageWaiver": {
+            "type": "boolean",
+            "description": "1129: buy the deposit down with the seller's damage waiver."
+          },
+          "fulfilment": {
+            "type": "string",
+            "enum": [
+              "ship",
+              "pickup"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "description": "A discount code (track D validates it against the `rentals` scope)."
+          }
+        },
+        "required": [
+          "startDate",
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerCatalogListingRentalRequestShipTo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "street1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "street2": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "street1",
+          "city",
+          "state",
+          "zip"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerCatalogListingRentalResponse": {
         "type": "object",
         "properties": {
@@ -3724,6 +3924,16 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerCatalogListingVideoRequestRequest": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateBuyerCatalogListingVideoRequestResponse": {
         "type": "object",
         "properties": {
@@ -3756,15 +3966,15 @@
           "platformListingId": {
             "type": "string"
           },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
           "buyerUserId": {
             "type": "string"
           },
           "sellerUserId": {
             "type": "string"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
           },
           "answeredAt": {
             "type": "string",
@@ -3785,6 +3995,195 @@
           "sellerUserId"
         ],
         "additionalProperties": false
+      },
+      "CreateBuyerCheckoutRequest": {
+        "type": "object",
+        "properties": {
+          "listingSlug": {
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "description": "A method the buyer already saved. NOT card data — see the file header."
+          },
+          "listingVariantId": {
+            "type": "string",
+            "description": "The option to buy, on a listing with options (GET /api/v1/buyer/catalog/listings/:slug `variants[].id`).\nRequired there: refused (400, `details.options`) naming the options when it is missing or no longer offered."
+          },
+          "quantity": {},
+          "authentication": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "add"
+            ],
+            "description": "V9: 'direct' skips a seller-required authentication on an eligible item; 'add' buys one (fee in the quote)."
+          },
+          "protectionPlanId": {
+            "type": "string",
+            "description": "V15: a protection plan id offered for the item (from the quote's protectionOptions); the premium is added to the charge."
+          },
+          "gift": {
+            "$ref": "#/components/schemas/CreateBuyerCheckoutRequestGift"
+          },
+          "shipTo": {
+            "$ref": "#/components/schemas/CreateBuyerCheckoutRequestShipTo"
+          },
+          "localPickup": {
+            "type": "boolean"
+          },
+          "shippingServiceId": {
+            "type": "string",
+            "description": "Shipping service id (e.g. `standard`, `expedited`) from\n`GET /api/v1/buyer/catalog/listings/:slug/shipping` (or the shop\nproduct-page quote). Omitted = the cheapest service. An id the seller\ndoes not offer to `shipTo.country` is refused with a 400 before anything\nis charged."
+          },
+          "pickupPoint": {
+            "$ref": "#/components/schemas/CreateBuyerCheckoutRequestPickupPoint"
+          },
+          "maxTotalCents": {
+            "description": "Refuse if the delivered total exceeds this.\n\nThe caller's own ceiling, checked against the real quote before anything\nis charged. Distinct from the key's spend cap: this one is about THIS\npurchase being worth making — an automated buyer that saw $40 on a monitor\nand arrives to find $95 of shipping should not buy it, and should not have\nto discover that from a receipt."
+          },
+          "payInCurrency": {
+            "type": "string",
+            "description": "Pay in this currency instead of US dollars (ISO 4217, e.g. 'eur'). The\ncard is charged the quote's exact converted total (incl. a 3% conversion\ncharge) at the rate quoted inside this same request. maxTotalCents and\nevery spend cap stay in USD cents. Refused (422 currency_unavailable)\nrather than silently charged in USD when it cannot be honoured."
+          }
+        },
+        "required": [
+          "listingSlug",
+          "paymentMethodId"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerCheckoutRequestGift": {
+        "type": "object",
+        "properties": {
+          "recipientName": {
+            "type": "string"
+          },
+          "recipientEmail": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "teaserAt": {
+            "type": "string"
+          },
+          "senderName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipientName",
+          "recipientEmail"
+        ],
+        "additionalProperties": false,
+        "description": "V24: send it as a gift — the recipient is emailed a teaser (no price) and it is revealed on delivery."
+      },
+      "CreateBuyerCheckoutRequestPickupPoint": {
+        "type": "object",
+        "properties": {
+          "carrier": {
+            "type": "string",
+            "enum": [
+              "ups",
+              "fedex"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/CreateBuyerCheckoutRequestPickupPointAddress"
+          },
+          "distanceMi": {
+            "type": "number",
+            "nullable": true
+          },
+          "hours": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "carrier",
+          "id",
+          "name",
+          "address"
+        ],
+        "additionalProperties": false,
+        "description": "Hold the parcel at this carrier pickup point (GET /api/v1/buyer/pickup-points). Wins over shippingServiceId."
+      },
+      "CreateBuyerCheckoutRequestPickupPointAddress": {
+        "type": "object",
+        "properties": {
+          "line1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "line2": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "line1",
+          "city",
+          "state",
+          "zip",
+          "country"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerCheckoutRequestShipTo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "street1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "street2": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Needed for a same-day courier (services/courier.ts); optional otherwise."
+          }
+        },
+        "required": [
+          "name",
+          "street1",
+          "city"
+        ],
+        "additionalProperties": false,
+        "description": "Omitted for local pickup: nothing is being posted. `state` and `zip` are\nrequired where the country needs them (US: both; GB: a postcode, no\nstate) — see GET /api/v1/reference/countries."
       },
       "CreateBuyerCheckoutResponse": {
         "type": "object",
@@ -3860,18 +4259,12 @@
           "status": {
             "type": "string"
           },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
           "amountCents": {
             "type": "number"
-          },
-          "decidedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "usedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
           },
           "sellerUserId": {
             "type": "string"
@@ -3880,12 +4273,18 @@
             "type": "string",
             "nullable": true
           },
-          "note": {
+          "decidedAt": {
             "type": "string",
+            "format": "date-time",
             "nullable": true
           },
           "decisionNote": {
             "type": "string",
+            "nullable": true
+          },
+          "usedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           },
           "requesterUserId": {
@@ -4013,6 +4412,19 @@
           "inLine",
           "eligible"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerEventRsvpRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "going",
+              "interested"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerEventRsvpResponse": {
@@ -4354,16 +4766,43 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerIdentifyRequest": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "$ref": "#/components/schemas/NsValue"
+          },
+          "imageBase64": {
+            "type": "string",
+            "description": "The locked-on frame. JPEG, already cropped to the reticle by the client."
+          },
+          "pagePriceCents": {
+            "description": "A price the buyer can see on a shelf label, so \"cheaper\" means cheaper."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "The Live Shop trip this belongs to."
+          },
+          "allowVision": {
+            "type": "boolean",
+            "description": "Opt out of the one rung that costs money. For a client on a metered\nconnection, or a buyer who would rather have a fast miss than a slow hit."
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateBuyerIdentifyResponse": {
         "type": "object",
         "properties": {
           "tier": {
             "type": "string",
             "enum": [
+              "vision",
               "none",
               "identifier",
-              "visual",
-              "vision"
+              "visual"
             ]
           },
           "confidence": {
@@ -4470,6 +4909,15 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerLayawayPayRequest": {
+        "type": "object",
+        "properties": {
+          "amountCents": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateBuyerListingSplitResponse": {
         "type": "object",
         "properties": {
@@ -4525,6 +4973,24 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerListingTryOnRequest": {
+        "type": "object",
+        "properties": {
+          "confirmSelfAdult": {
+            "type": "boolean"
+          },
+          "photo": {
+            "type": "string"
+          },
+          "reuseLastPhoto": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmSelfAdult"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerListingTryOnResponse": {
         "type": "object",
         "properties": {
@@ -4534,6 +5000,22 @@
         },
         "required": [
           "data"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerLockonConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "ns": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ns",
+          "value"
         ],
         "additionalProperties": false
       },
@@ -4962,11 +5444,11 @@
           "ns": {
             "type": "string",
             "enum": [
+              "discogs",
+              "tcgplayer",
               "gtin",
               "style_code",
               "lego_set",
-              "tcgplayer",
-              "discogs",
               "asin"
             ]
           },
@@ -5046,6 +5528,67 @@
         "additionalProperties": false,
         "nullable": true
       },
+      "CreateBuyerLockonObserveRequest": {
+        "type": "object",
+        "properties": {
+          "barcode": {
+            "$ref": "#/components/schemas/NsValue"
+          },
+          "ocrText": {
+            "type": "string",
+            "description": "Raw text the device OCR'd this frame. A style code in here is identity."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/CreateBuyerLockonObserveRequestAttributes"
+          },
+          "imageBase64": {
+            "type": "string",
+            "description": "A frame, sent only when the cheap evidence has not settled it."
+          },
+          "pagePriceCents": {},
+          "currency": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateBuyerLockonObserveRequestAttributes": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Attributes the device is confident about."
+      },
+      "CreateBuyerLockonRequest": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerLockonResponse": {
         "type": "object",
         "properties": {
@@ -5059,6 +5602,58 @@
         "required": [
           "id",
           "status"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerLoyaltyRewardRedeemResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreateBuyerLoyaltyRewardRedeemResponseData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerLoyaltyRewardRedeemResponseData": {
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string"
+          },
+          "rewardId": {
+            "type": "string"
+          },
+          "pointsCost": {
+            "type": "number"
+          },
+          "perkType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "balance": {
+            "type": "number"
+          },
+          "existing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "grantId",
+          "rewardId",
+          "pointsCost",
+          "perkType",
+          "status",
+          "balance",
+          "existing"
         ],
         "additionalProperties": false
       },
@@ -5090,6 +5685,71 @@
         "required": [
           "bid"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerMonitorRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "new_listing",
+              "price_drop",
+              "back_in_stock"
+            ]
+          },
+          "query": {
+            "$ref": "#/components/schemas/CreateBuyerMonitorRequestQuery"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "webhook",
+              "poll"
+            ]
+          },
+          "webhookUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerMonitorRequestQuery": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Watch ONE listing. Required for back_in_stock — see below."
+          },
+          "q": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "seller": {
+            "type": "string"
+          },
+          "minPriceCents": {
+            "type": "number"
+          },
+          "maxPriceCents": {
+            "type": "number"
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerOfferRequest": {
@@ -5369,6 +6029,31 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerPackFairnessRotateRequest": {
+        "type": "object",
+        "properties": {
+          "clientSeed": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateBuyerPackOpenRequest": {
+        "type": "object",
+        "properties": {
+          "confirmAdult": {
+            "type": "boolean"
+          },
+          "paymentMethodId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmAdult"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerPackOpenResponse": {
         "type": "object",
         "properties": {
@@ -5421,6 +6106,18 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerPassportClaimRequest": {
+        "type": "object",
+        "properties": {
+          "tagUid": {
+            "type": "string"
+          },
+          "transferCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateBuyerProtectionPlanCancelResponse": {
         "type": "object",
         "properties": {
@@ -5442,6 +6139,35 @@
         },
         "required": [
           "refundCents"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerPurchaseFitRequest": {
+        "type": "object",
+        "properties": {
+          "fit": {
+            "type": "string",
+            "enum": [
+              "small",
+              "large",
+              "true_to_size"
+            ]
+          }
+        },
+        "required": [
+          "fit"
+        ],
+        "additionalProperties": false
+      },
+      "CreateBuyerRegistryGiftThankedRequest": {
+        "type": "object",
+        "properties": {
+          "thanked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "thanked"
         ],
         "additionalProperties": false
       },
@@ -5471,6 +6197,38 @@
           "id",
           "thanked"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerRegistryRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "other",
+              "birthday",
+              "wedding",
+              "baby",
+              "housewarming",
+              "graduation"
+            ]
+          },
+          "eventDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "shipAddressId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerRegistryResponse": {
@@ -5535,6 +6293,21 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerRentalArrivalPhotoRequest": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerRentalBuyoutResponse": {
         "type": "object",
         "properties": {
@@ -5575,6 +6348,18 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerRentalClaimResponseRequest": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerRentalExtensionPayResponse": {
         "type": "object",
         "properties": {
@@ -5603,6 +6388,18 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerRentalExtensionRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerRentalExtensionResponse": {
         "type": "object",
         "properties": {
@@ -5625,6 +6422,44 @@
         "required": [
           "data"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerRentalReturnShippedRequest": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateBuyerScanRequest": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "$ref": "#/components/schemas/NsValue"
+          },
+          "imageBase64": {
+            "type": "string",
+            "description": "A photo. Establishes resemblance only — see the file header."
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "pagePriceCents": {
+            "description": "What the buyer is looking at, so \"cheaper\" means cheaper than that."
+          },
+          "currency": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Live Shop trip this scan belongs to. Omit for a one-off lookup."
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerScanResponse": {
@@ -5679,7 +6514,7 @@
             "type": "number"
           },
           "identifier": {
-            "$ref": "#/components/schemas/CreateBuyerScanResponseIdentifier"
+            "$ref": "#/components/schemas/NsValue"
           },
           "visualMatches": {
             "type": "array",
@@ -5695,30 +6530,6 @@
           "confidence",
           "identifier",
           "visualMatches"
-        ],
-        "additionalProperties": false
-      },
-      "CreateBuyerScanResponseIdentifier": {
-        "type": "object",
-        "properties": {
-          "ns": {
-            "type": "string",
-            "enum": [
-              "gtin",
-              "style_code",
-              "lego_set",
-              "tcgplayer",
-              "discogs",
-              "asin"
-            ]
-          },
-          "value": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "ns",
-          "value"
         ],
         "additionalProperties": false
       },
@@ -5752,6 +6563,22 @@
           "startedAt",
           "captureCount"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerScanSessionRequest": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "glasses"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerScanSessionResponse": {
@@ -6031,6 +6858,21 @@
         ],
         "additionalProperties": false
       },
+      "CreateBuyerVaultListRequest": {
+        "type": "object",
+        "properties": {
+          "priceCents": {
+            "type": "number"
+          },
+          "expiresInDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "priceCents"
+        ],
+        "additionalProperties": false
+      },
       "CreateBuyerVaultListResponse": {
         "type": "object",
         "properties": {
@@ -6057,6 +6899,19 @@
           "askId",
           "matched"
         ],
+        "additionalProperties": false
+      },
+      "CreateBuyerVaultWithdrawRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "expedited"
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "CreateBuyerVaultWithdrawResponse": {
@@ -6140,15 +6995,15 @@
           "status": {
             "type": "string"
           },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
           "buyerUserId": {
             "type": "string"
           },
           "sellerUserId": {
             "type": "string"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
           },
           "lines": {
             "type": "array",
@@ -7580,6 +8435,9 @@
             "type": "string",
             "nullable": true
           },
+          "policy": {
+            "$ref": "#/components/schemas/GetBuyerCatalogListingRentalResponseDataPolicy"
+          },
           "booked": {
             "type": "array",
             "items": {
@@ -7769,8 +8627,8 @@
           "approval": {
             "type": "string",
             "enum": [
-              "approval",
-              "instant"
+              "instant",
+              "approval"
             ]
           },
           "photosOut": {
@@ -7781,6 +8639,9 @@
           },
           "photosReturn": {
             "type": "boolean"
+          },
+          "photosBack": {
+            "$ref": "#/components/schemas/GetBuyerCatalogListingRentalResponseDataOptionsPhotosBack"
           },
           "checklist": {
             "type": "array",
@@ -7840,6 +8701,7 @@
           "photosOut",
           "photosArrival",
           "photosReturn",
+          "photosBack",
           "checklist",
           "extensions",
           "buyout",
@@ -7999,6 +8861,19 @@
         ],
         "additionalProperties": false
       },
+      "GetBuyerCatalogListingRentalResponseDataOptionsPhotosBack": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false,
+        "description": "Photos the seller takes at inspection when it comes back: at least 2, the same as on the way out."
+      },
       "GetBuyerCatalogListingRentalResponseDataOptionsPhotosOut": {
         "type": "object",
         "properties": {
@@ -8057,6 +8932,65 @@
           "start",
           "end",
           "adjustBps"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerCatalogListingRentalResponseDataPolicy": {
+        "type": "object",
+        "properties": {
+          "returnPolicy": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnPolicyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "protections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "arrivalPhotos": {
+            "$ref": "#/components/schemas/GetBuyerCatalogListingRentalResponseDataPolicyArrivalPhotos"
+          },
+          "claimWindowDays": {
+            "type": "number",
+            "nullable": true
+          },
+          "payment": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptedMethods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "protections",
+          "arrivalPhotos",
+          "acceptedMethods"
+        ],
+        "additionalProperties": false,
+        "nullable": true
+      },
+      "GetBuyerCatalogListingRentalResponseDataPolicyArrivalPhotos": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "windowHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "required",
+          "windowHours"
         ],
         "additionalProperties": false
       },
@@ -9342,6 +10276,149 @@
         ],
         "additionalProperties": false
       },
+      "GetBuyerGroupBuyShareLinkResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GetBuyerGroupBuyShareLinkResponseData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerGroupBuyShareLinkResponseData": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "refCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "next": {
+            "$ref": "#/components/schemas/GetBuyerGroupBuyShareLinkResponseDataNext"
+          }
+        },
+        "required": [
+          "url",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerGroupBuyShareLinkResponseDataNext": {
+        "type": "object",
+        "properties": {
+          "qtyNeeded": {
+            "type": "number"
+          },
+          "priceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "qtyNeeded",
+          "priceCents"
+        ],
+        "additionalProperties": false,
+        "nullable": true
+      },
+      "GetBuyerHomePetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GetBuyerHomePetResponseData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerHomePetResponseData": {
+        "type": "object",
+        "properties": {
+          "pets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetBuyerHomePetResponseDataPets"
+            }
+          },
+          "active": {
+            "type": "string",
+            "enum": [
+              "cat",
+              "dog",
+              "slab_bot"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "pets"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerHomePetResponseDataPets": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cat",
+              "dog",
+              "slab_bot"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "blurb": {
+            "type": "string"
+          },
+          "owned": {
+            "type": "boolean"
+          },
+          "earnedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "howToEarn": {
+            "type": "string",
+            "description": "How to earn it, in words, and which ways are already done."
+          },
+          "ways": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "fromNft": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Yours while you hold an NFT whose collection declares it (a `pet` capability) -- not earned, so it goes with the token."
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "blurb",
+          "owned",
+          "howToEarn",
+          "ways"
+        ],
+        "additionalProperties": false
+      },
       "GetBuyerHomePlaceableResponse": {
         "type": "object",
         "properties": {
@@ -10109,6 +11186,104 @@
         ],
         "additionalProperties": false,
         "nullable": true
+      },
+      "GetBuyerLoyaltyRewardResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GetBuyerLoyaltyRewardResponseData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerLoyaltyRewardResponseData": {
+        "type": "object",
+        "properties": {
+          "clubId": {
+            "type": "string"
+          },
+          "clubName": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetBuyerLoyaltyRewardResponseDataItems"
+            }
+          },
+          "redeemed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetBuyerLoyaltyRewardResponseDataRedeemed"
+            }
+          }
+        },
+        "required": [
+          "clubId",
+          "clubName",
+          "member",
+          "balance",
+          "items",
+          "redeemed"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerLoyaltyRewardResponseDataItems": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "perkType": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pointsCost": {
+            "type": "number"
+          },
+          "left": {
+            "type": "number",
+            "nullable": true
+          },
+          "canRedeem": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "perkType",
+          "label",
+          "pointsCost",
+          "canRedeem"
+        ],
+        "additionalProperties": false
+      },
+      "GetBuyerLoyaltyRewardResponseDataRedeemed": {
+        "type": "object",
+        "properties": {
+          "grantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "grantId"
+        ],
+        "additionalProperties": false
       },
       "GetBuyerMarketPurchaseOptionResponse": {
         "type": "object",
@@ -11177,6 +12352,14 @@
             "type": "string",
             "nullable": true
           },
+          "policy": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
+          },
+          "claimWindowDays": {
+            "type": "number"
+          },
           "cancellation": {
             "$ref": "#/components/schemas/CreateBuyerCatalogListingRentalQuoteResponseDataCancellation"
           },
@@ -11386,6 +12569,7 @@
           "buyout",
           "inspection",
           "checklist",
+          "claimWindowDays",
           "cancellation",
           "actions",
           "payments",
@@ -11507,6 +12691,9 @@
           "cents": {
             "type": "number"
           },
+          "freeDays": {
+            "type": "number"
+          },
           "status": {
             "type": "string"
           },
@@ -11522,6 +12709,7 @@
           "id",
           "days",
           "cents",
+          "freeDays",
           "status",
           "createdAt"
         ],
@@ -11903,6 +13091,10 @@
             "items": {
               "$ref": "#/components/schemas/GetBuyerSellerLoyaltyResponseDataMemberHistory"
             }
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -12053,6 +13245,10 @@
           },
           "points": {
             "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "nullable": true
           }
         },
         "required": [
@@ -13358,8 +14554,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "open",
               "expired",
+              "open",
               "delisted",
               "settled",
               "frozen"
@@ -13716,8 +14912,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "open",
               "expired",
+              "open",
               "delisted",
               "settled",
               "frozen"
@@ -14324,9 +15520,9 @@
           "period": {
             "type": "string",
             "enum": [
+              "all",
               "week",
-              "month",
-              "all"
+              "month"
             ]
           },
           "metric": {
@@ -20024,6 +21220,58 @@
         ],
         "additionalProperties": false
       },
+      "ListBuyerLoyaltyPointsItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "points": {
+            "type": "number"
+          },
+          "line": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "points",
+          "line",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "ListBuyerLoyaltyPointsResponse": {
+        "type": "object",
+        "description": "The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListBuyerLoyaltyPointsItem"
+            },
+            "description": "The rows."
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty."
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ListBuyerLoyaltyResponse": {
         "type": "object",
         "description": "The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.",
@@ -24371,6 +25619,31 @@
           "data"
         ]
       },
+      "NsValue": {
+        "type": "object",
+        "properties": {
+          "ns": {
+            "type": "string",
+            "enum": [
+              "discogs",
+              "tcgplayer",
+              "gtin",
+              "style_code",
+              "lego_set",
+              "asin"
+            ]
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ns",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A barcode the client decoded on-device. The fast, free, exact path."
+      },
       "Pagination": {
         "type": "object",
         "description": "Present only when the endpoint pages. Absent — not null — when it returns everything.",
@@ -24403,6 +25676,103 @@
           "page",
           "limit"
         ]
+      },
+      "UpdateBuyerBoardLayoutRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateBuyerBoardLayoutRequestItems"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerBoardLayoutRequestItems": {
+        "type": "object",
+        "properties": {
+          "platformListingId": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "w": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "platformListingId",
+          "x",
+          "y",
+          "w",
+          "z"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerBoardRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateBuyerCheckoutControlRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "dailyLimitCents": {
+            "type": "number"
+          },
+          "perOrderLimitCents": {
+            "type": "number"
+          },
+          "maxUnitsPerListingPerDay": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "dailyLimitCents",
+          "perOrderLimitCents",
+          "maxUnitsPerListingPerDay"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerCollectionSetLeaderboardRequest": {
+        "type": "object",
+        "properties": {
+          "optIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "optIn"
+        ],
+        "additionalProperties": false
       },
       "UpdateBuyerCollectionSetLeaderboardResponse": {
         "type": "object",
@@ -24506,6 +25876,140 @@
           }
         }
       },
+      "UpdateBuyerHomeBuilderRequest": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomeLayoutRequest": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "layout"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomePetActiveRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cat",
+              "dog",
+              "slab_bot"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomePetActiveResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UpdateBuyerHomePetActiveResponseData"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomePetActiveResponseData": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "string",
+            "enum": [
+              "cat",
+              "dog",
+              "slab_bot"
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomeRequest": {
+        "type": "object",
+        "properties": {
+          "privacy": {
+            "type": "string",
+            "enum": [
+              "open",
+              "friends",
+              "locked"
+            ]
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "studio",
+              "noir",
+              "daylight",
+              "vitrine",
+              "storybook"
+            ]
+          },
+          "decor": {
+            "$ref": "#/components/schemas/UpdateBuyerHomeRequestDecor"
+          },
+          "vaultWallValues": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateBuyerHomeRequestDecor": {
+        "type": "object",
+        "properties": {
+          "wall": {
+            "type": "string",
+            "nullable": true
+          },
+          "floor": {
+            "type": "string",
+            "nullable": true
+          },
+          "mood": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "nullable": true
+      },
+      "UpdateBuyerMonitorRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateBuyerPaymentMethodDefaultResponse": {
         "type": "object",
         "properties": {
@@ -24531,6 +26035,18 @@
         "required": [
           "id",
           "isDefault"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateBuyerRegistryItemRequest": {
+        "type": "object",
+        "properties": {
+          "desired": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "desired"
         ],
         "additionalProperties": false
       },
@@ -24671,14 +26187,21 @@
           "cents": {
             "type": "number"
           },
+          "freeDays": {
+            "type": "number"
+          },
           "clientSecret": {
             "nullable": true
+          },
+          "note": {
+            "type": "string"
           }
         },
         "required": [
           "extensionId",
           "status",
-          "cents"
+          "cents",
+          "freeDays"
         ]
       },
       "CreateBuyerRentalIdentityStartResponseData": {
@@ -25729,7 +27252,114 @@
             }
           }
         },
-        "operationId": "listBuyerCatalogSearch"
+        "operationId": "listBuyerCatalogSearch",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seller",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPriceCents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxPriceCents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "listedAfter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inStockOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "price_low",
+                "price_high"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/buyer/catalog/listings/{slug}": {
@@ -26408,7 +28038,51 @@
             }
           }
         },
-        "operationId": "getBuyerAnywhere"
+        "operationId": "getBuyerAnywhere",
+        "parameters": [
+          {
+            "name": "ns",
+            "in": "query",
+            "required": true,
+            "description": "An identifier the item actually carries. No free-text fallback, ever —\nsee docs/IDENTIFIER-FIRST.md. A title-matched \"cheaper elsewhere\" is a\nclaim about a different product.\n\nThe ALLOW-LIST, not a free string. `compare.ts` explains why: the\nnamespace goes straight into a query, and an open passthrough lets a\ncaller enumerate every namespace we hold — a map of the catalogue's\nprovenance. Reusing the same list here keeps the two from drifting.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "discogs",
+                "tcgplayer",
+                "gtin",
+                "style_code",
+                "lego_set",
+                "asin"
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagePriceCents",
+            "in": "query",
+            "required": false,
+            "description": "What the buyer is looking at, so \"cheaper\" means cheaper than THAT.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/buyer/offers": {
@@ -31768,6 +33442,90 @@
             "name": "limit",
             "required": false,
             "description": "Rows per page."
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subcategory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "freeShipping",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "localPickup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "deals",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -32150,6 +33908,77 @@
             "in": "path",
             "name": "slug",
             "required": true
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sub",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "title",
+                "newest",
+                "popular",
+                "price_asc",
+                "price_desc"
+              ]
+            }
+          },
+          {
+            "name": "f",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -35610,7 +37439,17 @@
             }
           }
         },
-        "operationId": "createBuyerCartQuote"
+        "operationId": "createBuyerCartQuote",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCartQuoteRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/gift-cards": {
@@ -36291,7 +38130,17 @@
             }
           }
         },
-        "operationId": "createBuyerMonitor"
+        "operationId": "createBuyerMonitor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerMonitorRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/monitors/{id}/matches": {
@@ -36476,7 +38325,17 @@
             }
           }
         },
-        "operationId": "updateBuyerMonitor"
+        "operationId": "updateBuyerMonitor",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerMonitorRequest"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "summary": "Delete a monitor.",
@@ -36990,7 +38849,17 @@
             }
           }
         },
-        "operationId": "createBuyerAgentSessionTurn"
+        "operationId": "createBuyerAgentSessionTurn",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerAgentSessionTurnRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/agent/sessions/{id}/react": {
@@ -37081,7 +38950,17 @@
             }
           }
         },
-        "operationId": "createBuyerAgentSessionReact"
+        "operationId": "createBuyerAgentSessionReact",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerAgentSessionReactRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/agent/sessions/{id}/act": {
@@ -37172,7 +39051,17 @@
             }
           }
         },
-        "operationId": "createBuyerAgentSessionAct"
+        "operationId": "createBuyerAgentSessionAct",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerAgentSessionActRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/checkout/controls": {
@@ -37334,7 +39223,17 @@
             }
           }
         },
-        "operationId": "updateBuyerCheckoutControl"
+        "operationId": "updateBuyerCheckoutControl",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerCheckoutControlRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/checkout": {
@@ -37416,7 +39315,17 @@
             }
           }
         },
-        "operationId": "createBuyerCheckout"
+        "operationId": "createBuyerCheckout",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCheckoutRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/scan": {
@@ -37498,7 +39407,17 @@
             }
           }
         },
-        "operationId": "createBuyerScan"
+        "operationId": "createBuyerScan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerScanRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/scan/sessions": {
@@ -37580,7 +39499,17 @@
             }
           }
         },
-        "operationId": "createBuyerScanSession"
+        "operationId": "createBuyerScanSession",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerScanSessionRequest"
+              }
+            }
+          }
+        }
       },
       "get": {
         "summary": "Your scanning trips, newest first.",
@@ -37926,7 +39855,17 @@
             }
           }
         },
-        "operationId": "createBuyerIdentify"
+        "operationId": "createBuyerIdentify",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerIdentifyRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/lockons": {
@@ -38008,7 +39947,17 @@
             }
           }
         },
-        "operationId": "createBuyerLockon"
+        "operationId": "createBuyerLockon",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerLockonRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/lockons/{id}/observe": {
@@ -38101,7 +40050,17 @@
             }
           }
         },
-        "operationId": "createBuyerLockonObserve"
+        "operationId": "createBuyerLockonObserve",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerLockonObserveRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/lockons/{id}/confirm": {
@@ -38194,7 +40153,17 @@
             }
           }
         },
-        "operationId": "createBuyerLockonConfirm"
+        "operationId": "createBuyerLockonConfirm",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerLockonConfirmRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/offers/{id}/respond": {
@@ -41791,6 +43760,97 @@
         "operationId": "createBuyerGroupBuyLeave"
       }
     },
+    "/v1/buyer/group-buys/{id}/share-link": {
+      "get": {
+        "summary": "Share a group buy: { url (the pool with your refer-a-friend code), text (how many more units unlock the next price), imageUrl (its share card), refCode, next }. A friend who buys through it earns your refer-a-friend credit.",
+        "tags": [
+          "Buyer"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBuyerGroupBuyShareLinkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getBuyerGroupBuyShareLink"
+      }
+    },
     "/v1/buyer/buybacks/{id}/request": {
       "post": {
         "summary": "Ask Crossly to buy an item back under its buyback guarantee.",
@@ -42051,7 +44111,17 @@
             }
           }
         },
-        "operationId": "createBuyerCartOptimizer"
+        "operationId": "createBuyerCartOptimizer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCartOptimizerRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/collection/{id}/offer": {
@@ -42583,7 +44653,17 @@
             }
           }
         },
-        "operationId": "updateBuyerCollectionSetLeaderboard"
+        "operationId": "updateBuyerCollectionSetLeaderboard",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerCollectionSetLeaderboardRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/listings/{slug}/cert": {
@@ -42846,7 +44926,17 @@
             }
           }
         },
-        "operationId": "createBuyerVaultList"
+        "operationId": "createBuyerVaultList",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerVaultListRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/vault/{id}/unlist": {
@@ -43028,7 +45118,17 @@
             }
           }
         },
-        "operationId": "createBuyerVaultWithdraw"
+        "operationId": "createBuyerVaultWithdraw",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerVaultWithdrawRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/market/purchase-options": {
@@ -43109,7 +45209,30 @@
             }
           }
         },
-        "operationId": "getBuyerMarketPurchaseOption"
+        "operationId": "getBuyerMarketPurchaseOption",
+        "parameters": [
+          {
+            "name": "variantId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DS",
+                "VNDS",
+                "Used"
+              ]
+            }
+          }
+        ]
       }
     },
     "/v1/buyer/packs": {
@@ -43352,7 +45475,17 @@
             }
           }
         },
-        "operationId": "createBuyerPackFairnessRotate"
+        "operationId": "createBuyerPackFairnessRotate",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerPackFairnessRotateRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/packs/{slug}": {
@@ -43534,7 +45667,17 @@
             }
           }
         },
-        "operationId": "createBuyerPackOpen"
+        "operationId": "createBuyerPackOpen",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerPackOpenRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/pack-openings": {
@@ -43886,7 +46029,17 @@
             }
           }
         },
-        "operationId": "createBuyerListingTryOn"
+        "operationId": "createBuyerListingTryOn",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerListingTryOnRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/try-ons": {
@@ -44508,6 +46661,14 @@
             "in": "path",
             "name": "code",
             "required": true
+          },
+          {
+            "name": "uid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -44673,7 +46834,17 @@
             }
           }
         },
-        "operationId": "createBuyerPassportClaim"
+        "operationId": "createBuyerPassportClaim",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerPassportClaimRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/live-streams/{id}/lineup": {
@@ -45921,7 +48092,17 @@
             }
           }
         },
-        "operationId": "createBuyerBoard"
+        "operationId": "createBuyerBoard",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerBoardRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/boards/shared/{token}": {
@@ -46192,7 +48373,17 @@
             }
           }
         },
-        "operationId": "updateBuyerBoard"
+        "operationId": "updateBuyerBoard",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerBoardRequest"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "summary": "Delete a board.",
@@ -46372,7 +48563,17 @@
             }
           }
         },
-        "operationId": "updateBuyerBoardLayout"
+        "operationId": "updateBuyerBoardLayout",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerBoardLayoutRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/boards/{id}/items": {
@@ -46463,7 +48664,17 @@
             }
           }
         },
-        "operationId": "createBuyerBoardItem"
+        "operationId": "createBuyerBoardItem",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerBoardItemRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/boards/{id}/items/{platformListingId}": {
@@ -46643,7 +48854,30 @@
             }
           }
         },
-        "operationId": "listBuyerHotspots"
+        "operationId": "listBuyerHotspots",
+        "parameters": [
+          {
+            "name": "targetType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "story",
+                "collection",
+                "story_v1"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/buyer/clubs": {
@@ -47155,7 +49389,17 @@
             }
           }
         },
-        "operationId": "updateBuyerHome"
+        "operationId": "updateBuyerHome",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerHomeRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/home/layout": {
@@ -47236,7 +49480,17 @@
             }
           }
         },
-        "operationId": "updateBuyerHomeLayout"
+        "operationId": "updateBuyerHomeLayout",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerHomeLayoutRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/home/placeable": {
@@ -47477,7 +49731,17 @@
             }
           }
         },
-        "operationId": "updateBuyerHomeBuilder"
+        "operationId": "updateBuyerHomeBuilder",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerHomeBuilderRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/home/guestbook/{id}": {
@@ -47643,6 +49907,178 @@
           }
         },
         "operationId": "listBuyerHomeBuilding"
+      }
+    },
+    "/v1/buyer/home/pets": {
+      "get": {
+        "summary": "Your companion pets in Crossly World: every pet, whether it is yours, how to earn it, and the one walking with you. Earned through quests and reputation, never sold.",
+        "tags": [
+          "Buyer"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBuyerHomePetResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getBuyerHomePet"
+      }
+    },
+    "/v1/buyer/home/pets/active": {
+      "put": {
+        "summary": "Walk one of your pets with you in the world, or none (kind: null). Only a pet you have earned.",
+        "tags": [
+          "Buyer"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBuyerHomePetActiveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "updateBuyerHomePetActive",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerHomePetActiveRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/loyalty": {
@@ -47997,6 +50433,287 @@
         "operationId": "deleteBuyerSellerLoyaltyJoin"
       }
     },
+    "/v1/buyer/loyalty/{clubId}/points": {
+      "get": {
+        "summary": "Your points history at a club: purchases, hunts, event check-ins, photo reviews, group buys and rewards you redeemed.",
+        "tags": [
+          "Buyer"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "clubId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBuyerLoyaltyPointsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listBuyerLoyaltyPoints"
+      }
+    },
+    "/v1/buyer/loyalty/{clubId}/rewards": {
+      "get": {
+        "summary": "A club’s rewards shelf: what each reward costs in points, whether you can redeem it (and why not), stock left, and what you already redeemed.",
+        "tags": [
+          "Buyer"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "clubId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBuyerLoyaltyRewardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getBuyerLoyaltyReward"
+      }
+    },
+    "/v1/buyer/loyalty/{clubId}/rewards/{rewardId}/redeem": {
+      "post": {
+        "summary": "Spend points on a reward (Idempotency-Key required: a retry answers the same redemption). A price reward answers a single-use code.",
+        "tags": [
+          "Buyer"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "clubId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "rewardId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBuyerLoyaltyRewardRedeemResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "createBuyerLoyaltyRewardRedeem"
+      }
+    },
     "/v1/buyer/catalog/listings/{slug}/price": {
       "get": {
         "summary": "The price today. When the seller has the same item live on another marketplace for less, this IS that price (`priceMatch` says where from), and `lowestAnywhere` lists the marketplaces it is guaranteed not to be cheaper on. `priceCheck` rates it against real sales of the same catalog item in the same condition over the last 180 days (great / good / fair / high, with the median and middle-half range in cents); null until there are 3+ sales from 2+ sellers.",
@@ -48267,7 +50984,17 @@
             }
           }
         },
-        "operationId": "createBuyerCatalogListingVideoRequest"
+        "operationId": "createBuyerCatalogListingVideoRequest",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCatalogListingVideoRequestRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/catalog/listings/{slug}/videos": {
@@ -48599,7 +51326,17 @@
             }
           }
         },
-        "operationId": "createBuyerRegistry"
+        "operationId": "createBuyerRegistry",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRegistryRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/registries/search": {
@@ -48680,7 +51417,17 @@
             }
           }
         },
-        "operationId": "listBuyerRegistrySearch"
+        "operationId": "listBuyerRegistrySearch",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/buyer/registries/{id}": {
@@ -48860,7 +51607,17 @@
             }
           }
         },
-        "operationId": "updateBuyerRegistry"
+        "operationId": "updateBuyerRegistry",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRegistryRequest"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "summary": "Delete a registry (and the wishlist behind it).",
@@ -49048,7 +51805,17 @@
             }
           }
         },
-        "operationId": "updateBuyerRegistryItem"
+        "operationId": "updateBuyerRegistryItem",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuyerRegistryItemRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/registries/{id}/gifts": {
@@ -49238,7 +52005,17 @@
             }
           }
         },
-        "operationId": "createBuyerRegistryGiftThanked"
+        "operationId": "createBuyerRegistryGiftThanked",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRegistryGiftThankedRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/registry/{token}": {
@@ -49592,7 +52369,17 @@
             }
           }
         },
-        "operationId": "createBuyerLayawayPay"
+        "operationId": "createBuyerLayawayPay",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerLayawayPayRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/layaways/{id}/cancel": {
@@ -49688,7 +52475,7 @@
     },
     "/v1/buyer/catalog/listings/{slug}/rental": {
       "get": {
-        "summary": "Whether a listing is for rent: day and week rates, the refundable deposit, length limits, the turnaround buffer, and the dates already booked. null when it is not for rent.",
+        "summary": "Whether a listing is for rent: day and week rates, the refundable deposit, length limits, the turnaround buffer, the dates already booked, and `policy`: the store return and payment policies the rental inherits (return line, protections, arrival photos, claim window, accepted methods). null when it is not for rent.",
         "tags": [
           "Buyer"
         ],
@@ -49863,7 +52650,17 @@
             }
           }
         },
-        "operationId": "createBuyerCatalogListingRental"
+        "operationId": "createBuyerCatalogListingRental",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCatalogListingRentalRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/catalog/listings/{slug}/rental/quote": {
@@ -49954,7 +52751,17 @@
             }
           }
         },
-        "operationId": "createBuyerCatalogListingRentalQuote"
+        "operationId": "createBuyerCatalogListingRentalQuote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerCatalogListingRentalRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/rentals": {
@@ -50217,7 +53024,17 @@
             }
           }
         },
-        "operationId": "createBuyerRentalClaimResponse"
+        "operationId": "createBuyerRentalClaimResponse",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRentalClaimResponseRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/rentals/eligibility": {
@@ -50470,7 +53287,17 @@
             }
           }
         },
-        "operationId": "createBuyerRentalArrivalPhoto"
+        "operationId": "createBuyerRentalArrivalPhoto",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRentalArrivalPhotoRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/rentals/{id}": {
@@ -50743,7 +53570,17 @@
             }
           }
         },
-        "operationId": "createBuyerRentalReturnShipped"
+        "operationId": "createBuyerRentalReturnShipped",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRentalReturnShippedRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/rentals/{id}/extensions": {
@@ -50834,7 +53671,17 @@
             }
           }
         },
-        "operationId": "createBuyerRentalExtension"
+        "operationId": "createBuyerRentalExtension",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerRentalExtensionRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/rentals/{id}/extensions/{extensionId}/pay": {
@@ -51287,7 +54134,17 @@
             }
           }
         },
-        "operationId": "createBuyerEventRsvp"
+        "operationId": "createBuyerEventRsvp",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerEventRsvpRequest"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "summary": "Take back your RSVP.",
@@ -51639,7 +54496,17 @@
             }
           }
         },
-        "operationId": "createBuyerPurchaseFit"
+        "operationId": "createBuyerPurchaseFit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuyerPurchaseFitRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/buyer/size-memory/sizes": {

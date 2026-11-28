@@ -198,8 +198,8 @@ components:
           type: string
           enum:
             - buyer
-            - viewer
             - owner
+            - viewer
             - accounts_payable
         approvalLimitCents:
           type: number
@@ -224,8 +224,8 @@ components:
           type: string
           enum:
             - buyer
-            - viewer
             - owner
+            - viewer
             - accounts_payable
         approvalLimitCents:
           type: number
@@ -1274,9 +1274,9 @@ components:
         status:
           type: string
           enum:
+            - expired
             - accepted
             - declined
-            - expired
             - requested
             - withdrawn
             - answered
@@ -1522,6 +1522,27 @@ components:
         - priceCents
         - url
       additionalProperties: false
+    CreateBuyerAgentSessionActRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - price
+            - offer
+            - cart
+            - buy
+            - save
+            - alert
+            - registry
+            - offer_confirm
+        slug:
+          type: string
+        amountCents:
+          type: number
+      required:
+        - type
+      additionalProperties: false
     CreateBuyerAgentSessionActResponse:
       type: object
       properties:
@@ -1727,6 +1748,21 @@ components:
         - title
         - priceCents
       additionalProperties: false
+    CreateBuyerAgentSessionReactRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+        reaction:
+          type: string
+          enum:
+            - like
+            - dislike
+          nullable: true
+      required:
+        - slug
+        - reaction
+      additionalProperties: false
     CreateBuyerAgentSessionResponse:
       type: object
       properties:
@@ -1852,8 +1888,8 @@ components:
         kind:
           type: string
           enum:
-            - return
             - cancel
+            - return
             - dispute
         purchaseId:
           type: string
@@ -1875,6 +1911,15 @@ components:
       additionalProperties: false
       nullable: true
       description: An action waiting on the buyer's "yes" (a return, a dispute, a cancel request) — orders.ts.
+    CreateBuyerAgentSessionTurnRequest:
+      type: object
+      properties:
+        text:
+          type: string
+        imageBase64:
+          type: string
+          description: '"Find me this": a photo, base64 (a data: prefix is fine). Clients downscale to ~1024px first.'
+      additionalProperties: false
     CreateBuyerAgentSessionTurnResponse:
       type: object
       properties:
@@ -2251,6 +2296,26 @@ components:
       required:
         - retracted
       additionalProperties: false
+    CreateBuyerBoardItemRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+      required:
+        - slug
+      additionalProperties: false
+    CreateBuyerBoardRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        isPublic:
+          type: boolean
+      required:
+        - title
+      additionalProperties: false
     CreateBuyerBoardResponse:
       type: object
       properties:
@@ -2328,6 +2393,16 @@ components:
         - id
         - quantity
         - unitPriceCents
+      additionalProperties: false
+    CreateBuyerCartOptimizerRequest:
+      type: object
+      properties:
+        text:
+          type: string
+        fewestPackages:
+          type: boolean
+      required:
+        - text
       additionalProperties: false
     CreateBuyerCartOptimizerResponse:
       type: object
@@ -2412,6 +2487,17 @@ components:
         - shipCents
       additionalProperties: false
       nullable: true
+    CreateBuyerCartQuoteRequest:
+      type: object
+      properties:
+        shippingServiceBySeller:
+          type: object
+          description: Seller user id → shipping service id (from a previous quote's shippingOptions).
+          additionalProperties: {}
+        registryToken:
+          type: string
+          description: "A gift off a registry (GET /v1/buyer/registry/:token): ships to the registrant, whose address is never returned."
+      additionalProperties: false
     CreateBuyerCartQuoteResponse:
       type: object
       properties:
@@ -2682,6 +2768,62 @@ components:
         - label
         - cents
       additionalProperties: false
+    CreateBuyerCatalogListingRentalRequest:
+      type: object
+      properties:
+        startDate:
+          type: string
+        days:
+          type: number
+        shipTo:
+          $ref: "#/components/schemas/CreateBuyerCatalogListingRentalRequestShipTo"
+        addressId:
+          type: string
+        damageWaiver:
+          type: boolean
+          description: "1129: buy the deposit down with the seller's damage waiver."
+        fulfilment:
+          type: string
+          enum:
+            - ship
+            - pickup
+        code:
+          type: string
+          nullable: true
+          description: A discount code (track D validates it against the `rentals` scope).
+      required:
+        - startDate
+        - days
+      additionalProperties: false
+    CreateBuyerCatalogListingRentalRequestShipTo:
+      type: object
+      properties:
+        name:
+          type: string
+        street1:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        street2:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+      required:
+        - name
+        - street1
+        - city
+        - state
+        - zip
+      additionalProperties: false
     CreateBuyerCatalogListingRentalResponse:
       type: object
       properties:
@@ -2756,6 +2898,13 @@ components:
         - depositCents
         - chargeableCents
       additionalProperties: false
+    CreateBuyerCatalogListingVideoRequestRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          nullable: true
+      additionalProperties: false
     CreateBuyerCatalogListingVideoRequestResponse:
       type: object
       properties:
@@ -2779,13 +2928,13 @@ components:
           nullable: true
         platformListingId:
           type: string
+        note:
+          type: string
+          nullable: true
         buyerUserId:
           type: string
         sellerUserId:
           type: string
-        note:
-          type: string
-          nullable: true
         answeredAt:
           type: string
           format: date-time
@@ -2801,6 +2950,163 @@ components:
         - buyerUserId
         - sellerUserId
       additionalProperties: false
+    CreateBuyerCheckoutRequest:
+      type: object
+      properties:
+        listingSlug:
+          type: string
+        paymentMethodId:
+          type: string
+          description: A method the buyer already saved. NOT card data — see the file header.
+        listingVariantId:
+          type: string
+          description: |-
+            The option to buy, on a listing with options (GET /api/v1/buyer/catalog/listings/:slug `variants[].id`).
+            Required there: refused (400, `details.options`) naming the options when it is missing or no longer offered.
+        quantity: {}
+        authentication:
+          type: string
+          enum:
+            - direct
+            - add
+          description: "V9: 'direct' skips a seller-required authentication on an eligible item; 'add' buys one (fee in the quote)."
+        protectionPlanId:
+          type: string
+          description: "V15: a protection plan id offered for the item (from the quote's protectionOptions); the premium is added to the charge."
+        gift:
+          $ref: "#/components/schemas/CreateBuyerCheckoutRequestGift"
+        shipTo:
+          $ref: "#/components/schemas/CreateBuyerCheckoutRequestShipTo"
+        localPickup:
+          type: boolean
+        shippingServiceId:
+          type: string
+          description: |-
+            Shipping service id (e.g. `standard`, `expedited`) from
+            `GET /api/v1/buyer/catalog/listings/:slug/shipping` (or the shop
+            product-page quote). Omitted = the cheapest service. An id the seller
+            does not offer to `shipTo.country` is refused with a 400 before anything
+            is charged.
+        pickupPoint:
+          $ref: "#/components/schemas/CreateBuyerCheckoutRequestPickupPoint"
+        maxTotalCents:
+          description: |-
+            Refuse if the delivered total exceeds this.
+
+            The caller's own ceiling, checked against the real quote before anything
+            is charged. Distinct from the key's spend cap: this one is about THIS
+            purchase being worth making — an automated buyer that saw $40 on a monitor
+            and arrives to find $95 of shipping should not buy it, and should not have
+            to discover that from a receipt.
+        payInCurrency:
+          type: string
+          description: |-
+            Pay in this currency instead of US dollars (ISO 4217, e.g. 'eur'). The
+            card is charged the quote's exact converted total (incl. a 3% conversion
+            charge) at the rate quoted inside this same request. maxTotalCents and
+            every spend cap stay in USD cents. Refused (422 currency_unavailable)
+            rather than silently charged in USD when it cannot be honoured.
+      required:
+        - listingSlug
+        - paymentMethodId
+      additionalProperties: false
+    CreateBuyerCheckoutRequestGift:
+      type: object
+      properties:
+        recipientName:
+          type: string
+        recipientEmail:
+          type: string
+        message:
+          type: string
+        teaserAt:
+          type: string
+        senderName:
+          type: string
+      required:
+        - recipientName
+        - recipientEmail
+      additionalProperties: false
+      description: "V24: send it as a gift — the recipient is emailed a teaser (no price) and it is revealed on delivery."
+    CreateBuyerCheckoutRequestPickupPoint:
+      type: object
+      properties:
+        carrier:
+          type: string
+          enum:
+            - ups
+            - fedex
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          $ref: "#/components/schemas/CreateBuyerCheckoutRequestPickupPointAddress"
+        distanceMi:
+          type: number
+          nullable: true
+        hours:
+          type: string
+          nullable: true
+      required:
+        - carrier
+        - id
+        - name
+        - address
+      additionalProperties: false
+      description: Hold the parcel at this carrier pickup point (GET /api/v1/buyer/pickup-points). Wins over shippingServiceId.
+    CreateBuyerCheckoutRequestPickupPointAddress:
+      type: object
+      properties:
+        line1:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        country:
+          type: string
+        line2:
+          type: string
+          nullable: true
+      required:
+        - line1
+        - city
+        - state
+        - zip
+        - country
+      additionalProperties: false
+    CreateBuyerCheckoutRequestShipTo:
+      type: object
+      properties:
+        name:
+          type: string
+        street1:
+          type: string
+        city:
+          type: string
+        street2:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+        country:
+          type: string
+        phone:
+          type: string
+          description: Needed for a same-day courier (services/courier.ts); optional otherwise.
+      required:
+        - name
+        - street1
+        - city
+      additionalProperties: false
+      description: |-
+        Omitted for local pickup: nothing is being posted. `state` and `zip` are
+        required where the country needs them (US: both; GB: a postcode, no
+        state) — see GET /api/v1/reference/countries.
     CreateBuyerCheckoutResponse:
       type: object
       properties:
@@ -2855,26 +3161,26 @@ components:
           nullable: true
         status:
           type: string
+        note:
+          type: string
+          nullable: true
         amountCents:
           type: number
-        decidedAt:
-          type: string
-          format: date-time
-          nullable: true
-        usedAt:
-          type: string
-          format: date-time
-          nullable: true
         sellerUserId:
           type: string
         poReference:
           type: string
           nullable: true
-        note:
+        decidedAt:
           type: string
+          format: date-time
           nullable: true
         decisionNote:
           type: string
+          nullable: true
+        usedAt:
+          type: string
+          format: date-time
           nullable: true
         requesterUserId:
           type: string
@@ -2967,6 +3273,15 @@ components:
       required:
         - inLine
         - eligible
+      additionalProperties: false
+    CreateBuyerEventRsvpRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - going
+            - interested
       additionalProperties: false
     CreateBuyerEventRsvpResponse:
       type: object
@@ -3210,16 +3525,37 @@ components:
       required:
         - joined
       additionalProperties: false
+    CreateBuyerIdentifyRequest:
+      type: object
+      properties:
+        identifier:
+          $ref: "#/components/schemas/NsValue"
+        imageBase64:
+          type: string
+          description: The locked-on frame. JPEG, already cropped to the reticle by the client.
+        pagePriceCents:
+          description: A price the buyer can see on a shelf label, so "cheaper" means cheaper.
+        currency:
+          type: string
+        sessionId:
+          type: string
+          description: The Live Shop trip this belongs to.
+        allowVision:
+          type: boolean
+          description: |-
+            Opt out of the one rung that costs money. For a client on a metered
+            connection, or a buyer who would rather have a fast miss than a slow hit.
+      additionalProperties: false
     CreateBuyerIdentifyResponse:
       type: object
       properties:
         tier:
           type: string
           enum:
+            - vision
             - none
             - identifier
             - visual
-            - vision
         confidence:
           type: number
         identifier:
@@ -3307,6 +3643,12 @@ components:
         - priceCents
         - score
       additionalProperties: false
+    CreateBuyerLayawayPayRequest:
+      type: object
+      properties:
+        amountCents:
+          type: number
+      additionalProperties: false
     CreateBuyerListingSplitResponse:
       type: object
       properties:
@@ -3345,6 +3687,18 @@ components:
         - shareCents
         - position
       additionalProperties: false
+    CreateBuyerListingTryOnRequest:
+      type: object
+      properties:
+        confirmSelfAdult:
+          type: boolean
+        photo:
+          type: string
+        reuseLastPhoto:
+          type: boolean
+      required:
+        - confirmSelfAdult
+      additionalProperties: false
     CreateBuyerListingTryOnResponse:
       type: object
       properties:
@@ -3352,6 +3706,17 @@ components:
           $ref: "#/components/schemas/ListBuyerTryOnsItem"
       required:
         - data
+      additionalProperties: false
+    CreateBuyerLockonConfirmRequest:
+      type: object
+      properties:
+        ns:
+          type: string
+        value:
+          type: string
+      required:
+        - ns
+        - value
       additionalProperties: false
     CreateBuyerLockonConfirmResponse:
       type: object
@@ -3699,11 +4064,11 @@ components:
         ns:
           type: string
           enum:
+            - discogs
+            - tcgplayer
             - gtin
             - style_code
             - lego_set
-            - tcgplayer
-            - discogs
             - asin
         value:
           type: string
@@ -3766,6 +4131,48 @@ components:
         - shippingUnknown
       additionalProperties: false
       nullable: true
+    CreateBuyerLockonObserveRequest:
+      type: object
+      properties:
+        barcode:
+          $ref: "#/components/schemas/NsValue"
+        ocrText:
+          type: string
+          description: Raw text the device OCR'd this frame. A style code in here is identity.
+        attributes:
+          $ref: "#/components/schemas/CreateBuyerLockonObserveRequestAttributes"
+        imageBase64:
+          type: string
+          description: A frame, sent only when the cheap evidence has not settled it.
+        pagePriceCents: {}
+        currency:
+          type: string
+      additionalProperties: false
+    CreateBuyerLockonObserveRequestAttributes:
+      type: object
+      properties:
+        brand:
+          type: string
+        model:
+          type: string
+        size:
+          type: string
+        colour:
+          type: string
+        tokens:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+      description: Attributes the device is confident about.
+    CreateBuyerLockonRequest:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
+      additionalProperties: false
     CreateBuyerLockonResponse:
       type: object
       properties:
@@ -3776,6 +4183,43 @@ components:
       required:
         - id
         - status
+      additionalProperties: false
+    CreateBuyerLoyaltyRewardRedeemResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateBuyerLoyaltyRewardRedeemResponseData"
+      required:
+        - data
+      additionalProperties: false
+    CreateBuyerLoyaltyRewardRedeemResponseData:
+      type: object
+      properties:
+        grantId:
+          type: string
+        rewardId:
+          type: string
+        pointsCost:
+          type: number
+        perkType:
+          type: string
+        status:
+          type: string
+        code:
+          type: string
+          nullable: true
+        balance:
+          type: number
+        existing:
+          type: boolean
+      required:
+        - grantId
+        - rewardId
+        - pointsCost
+        - perkType
+        - status
+        - balance
+        - existing
       additionalProperties: false
     CreateBuyerMarketBidResponse:
       type: object
@@ -3797,6 +4241,51 @@ components:
           additionalProperties: {}
       required:
         - bid
+      additionalProperties: false
+    CreateBuyerMonitorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+            - new_listing
+            - price_drop
+            - back_in_stock
+        query:
+          $ref: "#/components/schemas/CreateBuyerMonitorRequestQuery"
+        delivery:
+          type: string
+          enum:
+            - webhook
+            - poll
+        webhookUrl:
+          type: string
+      required:
+        - name
+        - kind
+      additionalProperties: false
+    CreateBuyerMonitorRequestQuery:
+      type: object
+      properties:
+        slug:
+          type: string
+          description: Watch ONE listing. Required for back_in_stock — see below.
+        q:
+          type: string
+        brand:
+          type: string
+        category:
+          type: string
+        condition:
+          type: string
+        seller:
+          type: string
+        minPriceCents:
+          type: number
+        maxPriceCents:
+          type: number
       additionalProperties: false
     CreateBuyerOfferRequest:
       type: object
@@ -3992,6 +4481,23 @@ components:
       required:
         - status
       additionalProperties: false
+    CreateBuyerPackFairnessRotateRequest:
+      type: object
+      properties:
+        clientSeed:
+          type: string
+          nullable: true
+      additionalProperties: false
+    CreateBuyerPackOpenRequest:
+      type: object
+      properties:
+        confirmAdult:
+          type: boolean
+        paymentMethodId:
+          type: string
+      required:
+        - confirmAdult
+      additionalProperties: false
     CreateBuyerPackOpenResponse:
       type: object
       properties:
@@ -4027,6 +4533,14 @@ components:
       required:
         - creditCents
       additionalProperties: false
+    CreateBuyerPassportClaimRequest:
+      type: object
+      properties:
+        tagUid:
+          type: string
+        transferCode:
+          type: string
+      additionalProperties: false
     CreateBuyerProtectionPlanCancelResponse:
       type: object
       properties:
@@ -4042,6 +4556,26 @@ components:
           type: number
       required:
         - refundCents
+      additionalProperties: false
+    CreateBuyerPurchaseFitRequest:
+      type: object
+      properties:
+        fit:
+          type: string
+          enum:
+            - small
+            - large
+            - true_to_size
+      required:
+        - fit
+      additionalProperties: false
+    CreateBuyerRegistryGiftThankedRequest:
+      type: object
+      properties:
+        thanked:
+          type: boolean
+      required:
+        - thanked
       additionalProperties: false
     CreateBuyerRegistryGiftThankedResponse:
       type: object
@@ -4061,6 +4595,30 @@ components:
       required:
         - id
         - thanked
+      additionalProperties: false
+    CreateBuyerRegistryRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        kind:
+          type: string
+          enum:
+            - other
+            - birthday
+            - wedding
+            - baby
+            - housewarming
+            - graduation
+        eventDate:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        shipAddressId:
+          type: string
+          nullable: true
       additionalProperties: false
     CreateBuyerRegistryResponse:
       type: object
@@ -4107,6 +4665,16 @@ components:
         - wishlistId
         - token
       additionalProperties: false
+    CreateBuyerRentalArrivalPhotoRequest:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            type: string
+      required:
+        - photos
+      additionalProperties: false
     CreateBuyerRentalBuyoutResponse:
       type: object
       properties:
@@ -4135,6 +4703,14 @@ components:
         - dueCents
         - enabled
       additionalProperties: false
+    CreateBuyerRentalClaimResponseRequest:
+      type: object
+      properties:
+        accept:
+          type: boolean
+      required:
+        - accept
+      additionalProperties: false
     CreateBuyerRentalExtensionPayResponse:
       type: object
       properties:
@@ -4154,6 +4730,14 @@ components:
       required:
         - cents
       additionalProperties: false
+    CreateBuyerRentalExtensionRequest:
+      type: object
+      properties:
+        days:
+          type: number
+      required:
+        - days
+      additionalProperties: false
     CreateBuyerRentalExtensionResponse:
       type: object
       properties:
@@ -4169,6 +4753,32 @@ components:
           $ref: "#/components/schemas/CreateBuyerRentalIdentityStartResponseData"
       required:
         - data
+      additionalProperties: false
+    CreateBuyerRentalReturnShippedRequest:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    CreateBuyerScanRequest:
+      type: object
+      properties:
+        identifier:
+          $ref: "#/components/schemas/NsValue"
+        imageBase64:
+          type: string
+          description: A photo. Establishes resemblance only — see the file header.
+        mimeType:
+          type: string
+        pagePriceCents:
+          description: What the buyer is looking at, so "cheaper" means cheaper than that.
+        currency:
+          type: string
+        sessionId:
+          type: string
+          description: Live Shop trip this scan belongs to. Omit for a one-off lookup.
       additionalProperties: false
     CreateBuyerScanResponse:
       type: object
@@ -4208,7 +4818,7 @@ components:
         confidence:
           type: number
         identifier:
-          $ref: "#/components/schemas/CreateBuyerScanResponseIdentifier"
+          $ref: "#/components/schemas/NsValue"
         visualMatches:
           type: array
           items: {}
@@ -4221,24 +4831,6 @@ components:
         - confidence
         - identifier
         - visualMatches
-      additionalProperties: false
-    CreateBuyerScanResponseIdentifier:
-      type: object
-      properties:
-        ns:
-          type: string
-          enum:
-            - gtin
-            - style_code
-            - lego_set
-            - tcgplayer
-            - discogs
-            - asin
-        value:
-          type: string
-      required:
-        - ns
-        - value
       additionalProperties: false
     CreateBuyerScanSessionEndResponse:
       type: object
@@ -4262,6 +4854,17 @@ components:
         - device
         - startedAt
         - captureCount
+      additionalProperties: false
+    CreateBuyerScanSessionRequest:
+      type: object
+      properties:
+        device:
+          type: string
+          enum:
+            - phone
+            - glasses
+        label:
+          type: string
       additionalProperties: false
     CreateBuyerScanSessionResponse:
       type: object
@@ -4459,6 +5062,16 @@ components:
         - ok
         - id
       additionalProperties: false
+    CreateBuyerVaultListRequest:
+      type: object
+      properties:
+        priceCents:
+          type: number
+        expiresInDays:
+          type: number
+      required:
+        - priceCents
+      additionalProperties: false
     CreateBuyerVaultListResponse:
       type: object
       properties:
@@ -4477,6 +5090,15 @@ components:
       required:
         - askId
         - matched
+      additionalProperties: false
+    CreateBuyerVaultWithdrawRequest:
+      type: object
+      properties:
+        speed:
+          type: string
+          enum:
+            - standard
+            - expedited
       additionalProperties: false
     CreateBuyerVaultWithdrawResponse:
       type: object
@@ -4534,13 +5156,13 @@ components:
           format: date-time
         status:
           type: string
+        note:
+          type: string
+          nullable: true
         buyerUserId:
           type: string
         sellerUserId:
           type: string
-        note:
-          type: string
-          nullable: true
         lines:
           type: array
           items:
@@ -5555,6 +6177,8 @@ components:
         returnPolicy:
           type: string
           nullable: true
+        policy:
+          $ref: "#/components/schemas/GetBuyerCatalogListingRentalResponseDataPolicy"
         booked:
           type: array
           items:
@@ -5693,14 +6317,16 @@ components:
         approval:
           type: string
           enum:
-            - approval
             - instant
+            - approval
         photosOut:
           $ref: "#/components/schemas/GetBuyerCatalogListingRentalResponseDataOptionsPhotosOut"
         photosArrival:
           type: boolean
         photosReturn:
           type: boolean
+        photosBack:
+          $ref: "#/components/schemas/GetBuyerCatalogListingRentalResponseDataOptionsPhotosBack"
         checklist:
           type: array
           items:
@@ -5750,6 +6376,7 @@ components:
         - photosOut
         - photosArrival
         - photosReturn
+        - photosBack
         - checklist
         - extensions
         - buyout
@@ -5864,6 +6491,15 @@ components:
         - minDays
         - bps
       additionalProperties: false
+    GetBuyerCatalogListingRentalResponseDataOptionsPhotosBack:
+      type: object
+      properties:
+        count:
+          type: number
+      required:
+        - count
+      additionalProperties: false
+      description: "Photos the seller takes at inspection when it comes back: at least 2, the same as on the way out."
     GetBuyerCatalogListingRentalResponseDataOptionsPhotosOut:
       type: object
       properties:
@@ -5906,6 +6542,48 @@ components:
         - start
         - end
         - adjustBps
+      additionalProperties: false
+    GetBuyerCatalogListingRentalResponseDataPolicy:
+      type: object
+      properties:
+        returnPolicy:
+          type: string
+          nullable: true
+        returnPolicyName:
+          type: string
+          nullable: true
+        protections:
+          type: array
+          items:
+            type: string
+        arrivalPhotos:
+          $ref: "#/components/schemas/GetBuyerCatalogListingRentalResponseDataPolicyArrivalPhotos"
+        claimWindowDays:
+          type: number
+          nullable: true
+        payment:
+          type: string
+          nullable: true
+        acceptedMethods:
+          type: array
+          items:
+            type: string
+      required:
+        - protections
+        - arrivalPhotos
+        - acceptedMethods
+      additionalProperties: false
+      nullable: true
+    GetBuyerCatalogListingRentalResponseDataPolicyArrivalPhotos:
+      type: object
+      properties:
+        required:
+          type: boolean
+        windowHours:
+          type: number
+      required:
+        - required
+        - windowHours
       additionalProperties: false
     GetBuyerCatalogListingResponse:
       type: object
@@ -6824,6 +7502,108 @@ components:
         - label
         - interests
       additionalProperties: false
+    GetBuyerGroupBuyShareLinkResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/GetBuyerGroupBuyShareLinkResponseData"
+      required:
+        - data
+      additionalProperties: false
+    GetBuyerGroupBuyShareLinkResponseData:
+      type: object
+      properties:
+        url:
+          type: string
+        text:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        refCode:
+          type: string
+          nullable: true
+        next:
+          $ref: "#/components/schemas/GetBuyerGroupBuyShareLinkResponseDataNext"
+      required:
+        - url
+        - text
+      additionalProperties: false
+    GetBuyerGroupBuyShareLinkResponseDataNext:
+      type: object
+      properties:
+        qtyNeeded:
+          type: number
+        priceCents:
+          type: number
+      required:
+        - qtyNeeded
+        - priceCents
+      additionalProperties: false
+      nullable: true
+    GetBuyerHomePetResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/GetBuyerHomePetResponseData"
+      required:
+        - data
+      additionalProperties: false
+    GetBuyerHomePetResponseData:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetBuyerHomePetResponseDataPets"
+        active:
+          type: string
+          enum:
+            - cat
+            - dog
+            - slab_bot
+          nullable: true
+      required:
+        - pets
+      additionalProperties: false
+    GetBuyerHomePetResponseDataPets:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+            - dog
+            - slab_bot
+        name:
+          type: string
+        blurb:
+          type: string
+        owned:
+          type: boolean
+        earnedAt:
+          type: string
+          nullable: true
+        howToEarn:
+          type: string
+          description: How to earn it, in words, and which ways are already done.
+        ways:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        fromNft:
+          type: boolean
+          nullable: true
+          description: Yours while you hold an NFT whose collection declares it (a `pet` capability) -- not earned, so it goes with the token.
+      required:
+        - kind
+        - name
+        - blurb
+        - owned
+        - howToEarn
+        - ways
+      additionalProperties: false
     GetBuyerHomePlaceableResponse:
       type: object
       properties:
@@ -7372,6 +8152,75 @@ components:
         - minNextBidCents
       additionalProperties: false
       nullable: true
+    GetBuyerLoyaltyRewardResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/GetBuyerLoyaltyRewardResponseData"
+      required:
+        - data
+      additionalProperties: false
+    GetBuyerLoyaltyRewardResponseData:
+      type: object
+      properties:
+        clubId:
+          type: string
+        clubName:
+          type: string
+        member:
+          type: boolean
+        balance:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetBuyerLoyaltyRewardResponseDataItems"
+        redeemed:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetBuyerLoyaltyRewardResponseDataRedeemed"
+      required:
+        - clubId
+        - clubName
+        - member
+        - balance
+        - items
+        - redeemed
+      additionalProperties: false
+    GetBuyerLoyaltyRewardResponseDataItems:
+      type: object
+      properties:
+        id:
+          type: string
+        perkType:
+          type: string
+        label:
+          type: string
+        pointsCost:
+          type: number
+        left:
+          type: number
+          nullable: true
+        canRedeem:
+          type: boolean
+        why:
+          type: string
+          nullable: true
+      required:
+        - id
+        - perkType
+        - label
+        - pointsCost
+        - canRedeem
+      additionalProperties: false
+    GetBuyerLoyaltyRewardResponseDataRedeemed:
+      type: object
+      properties:
+        grantId:
+          type: string
+      required:
+        - grantId
+      additionalProperties: false
     GetBuyerMarketPurchaseOptionResponse:
       type: object
       properties:
@@ -8128,6 +8977,12 @@ components:
         returnPolicy:
           type: string
           nullable: true
+        policy:
+          type: object
+          nullable: true
+          additionalProperties: {}
+        claimWindowDays:
+          type: number
         cancellation:
           $ref: "#/components/schemas/CreateBuyerCatalogListingRentalQuoteResponseDataCancellation"
         claimWindowEndsAt:
@@ -8279,6 +9134,7 @@ components:
         - buyout
         - inspection
         - checklist
+        - claimWindowDays
         - cancellation
         - actions
         - payments
@@ -8373,6 +9229,8 @@ components:
           type: number
         cents:
           type: number
+        freeDays:
+          type: number
         status:
           type: string
         createdAt:
@@ -8384,6 +9242,7 @@ components:
         - id
         - days
         - cents
+        - freeDays
         - status
         - createdAt
       additionalProperties: false
@@ -8661,6 +9520,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GetBuyerSellerLoyaltyResponseDataMemberHistory"
+        id:
+          type: string
+          nullable: true
       required:
         - standing
         - value
@@ -8770,6 +9632,9 @@ components:
           type: number
         points:
           type: number
+        balance:
+          type: number
+          nullable: true
       required:
         - spendCents
         - orders
@@ -9706,8 +10571,8 @@ components:
         status:
           type: string
           enum:
-            - open
             - expired
+            - open
             - delisted
             - settled
             - frozen
@@ -9967,8 +10832,8 @@ components:
         status:
           type: string
           enum:
-            - open
             - expired
+            - open
             - delisted
             - settled
             - frozen
@@ -10414,9 +11279,9 @@ components:
         period:
           type: string
           enum:
+            - all
             - week
             - month
-            - all
         metric:
           type: string
           enum:
@@ -14562,6 +15427,43 @@ components:
         - joinMode
         - tiers
       additionalProperties: false
+    ListBuyerLoyaltyPointsItem:
+      type: object
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+        points:
+          type: number
+        line:
+          type: string
+        at:
+          type: string
+      required:
+        - id
+        - source
+        - points
+        - line
+        - at
+      additionalProperties: false
+    ListBuyerLoyaltyPointsResponse:
+      type: object
+      description: The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ListBuyerLoyaltyPointsItem"
+          description: The rows.
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+        meta:
+          type: object
+          additionalProperties: true
+          description: Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty.
+      required:
+        - data
     ListBuyerLoyaltyResponse:
       type: object
       description: The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.
@@ -17733,6 +18635,25 @@ components:
           description: Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty.
       required:
         - data
+    NsValue:
+      type: object
+      properties:
+        ns:
+          type: string
+          enum:
+            - discogs
+            - tcgplayer
+            - gtin
+            - style_code
+            - lego_set
+            - asin
+        value:
+          type: string
+      required:
+        - ns
+        - value
+      additionalProperties: false
+      description: A barcode the client decoded on-device. The fast, free, exact path.
     Pagination:
       type: object
       description: Present only when the endpoint pages. Absent — not null — when it returns everything.
@@ -17758,6 +18679,73 @@ components:
       required:
         - page
         - limit
+    UpdateBuyerBoardLayoutRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UpdateBuyerBoardLayoutRequestItems"
+      required:
+        - items
+      additionalProperties: false
+    UpdateBuyerBoardLayoutRequestItems:
+      type: object
+      properties:
+        platformListingId:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        w:
+          type: number
+        z:
+          type: number
+        note:
+          type: string
+      required:
+        - platformListingId
+        - x
+        - y
+        - w
+        - z
+      additionalProperties: false
+    UpdateBuyerBoardRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        isPublic:
+          type: boolean
+      additionalProperties: false
+    UpdateBuyerCheckoutControlRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        dailyLimitCents:
+          type: number
+        perOrderLimitCents:
+          type: number
+        maxUnitsPerListingPerDay:
+          type: number
+      required:
+        - enabled
+        - dailyLimitCents
+        - perOrderLimitCents
+        - maxUnitsPerListingPerDay
+      additionalProperties: false
+    UpdateBuyerCollectionSetLeaderboardRequest:
+      type: object
+      properties:
+        optIn:
+          type: boolean
+      required:
+        - optIn
+      additionalProperties: false
     UpdateBuyerCollectionSetLeaderboardResponse:
       type: object
       properties:
@@ -17833,6 +18821,101 @@ components:
           minimum: 1
           maximum: 5
           description: Shipping cost, 1-5.
+    UpdateBuyerHomeBuilderRequest:
+      type: object
+      properties:
+        userIds:
+          type: array
+          items:
+            type: string
+      required:
+        - userIds
+      additionalProperties: false
+    UpdateBuyerHomeLayoutRequest:
+      type: object
+      properties:
+        layout:
+          type: array
+          items: {}
+      required:
+        - layout
+      additionalProperties: false
+    UpdateBuyerHomePetActiveRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+            - dog
+            - slab_bot
+          nullable: true
+      required:
+        - kind
+      additionalProperties: false
+    UpdateBuyerHomePetActiveResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/UpdateBuyerHomePetActiveResponseData"
+      required:
+        - data
+      additionalProperties: false
+    UpdateBuyerHomePetActiveResponseData:
+      type: object
+      properties:
+        active:
+          type: string
+          enum:
+            - cat
+            - dog
+            - slab_bot
+          nullable: true
+      additionalProperties: false
+    UpdateBuyerHomeRequest:
+      type: object
+      properties:
+        privacy:
+          type: string
+          enum:
+            - open
+            - friends
+            - locked
+        theme:
+          type: string
+          enum:
+            - studio
+            - noir
+            - daylight
+            - vitrine
+            - storybook
+        decor:
+          $ref: "#/components/schemas/UpdateBuyerHomeRequestDecor"
+        vaultWallValues:
+          type: boolean
+      additionalProperties: false
+    UpdateBuyerHomeRequestDecor:
+      type: object
+      properties:
+        wall:
+          type: string
+          nullable: true
+        floor:
+          type: string
+          nullable: true
+        mood:
+          type: string
+          nullable: true
+      additionalProperties: false
+      nullable: true
+    UpdateBuyerMonitorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        active:
+          type: boolean
+      additionalProperties: false
     UpdateBuyerPaymentMethodDefaultResponse:
       type: object
       properties:
@@ -17851,6 +18934,14 @@ components:
       required:
         - id
         - isDefault
+      additionalProperties: false
+    UpdateBuyerRegistryItemRequest:
+      type: object
+      properties:
+        desired:
+          type: number
+      required:
+        - desired
       additionalProperties: false
     UpdateBuyerRegistryItemResponse:
       type: object
@@ -17948,12 +19039,17 @@ components:
           type: string
         cents:
           type: number
+        freeDays:
+          type: number
         clientSecret:
           nullable: true
+        note:
+          type: string
       required:
         - extensionId
         - status
         - cents
+        - freeDays
     CreateBuyerRentalIdentityStartResponseData:
       type: object
       properties:
@@ -18621,6 +19717,74 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: listBuyerCatalogSearch
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: brand
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: condition
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: seller
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: minPriceCents
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: maxPriceCents
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: listedAfter
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: inStockOnly
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - newest
+              - price_low
+              - price_high
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
   /v1/buyer/catalog/listings/{slug}:
     get:
       summary: One listing, in full.
@@ -19039,6 +20203,44 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: getBuyerAnywhere
+      parameters:
+        - name: ns
+          in: query
+          required: true
+          description: |-
+            An identifier the item actually carries. No free-text fallback, ever —
+            see docs/IDENTIFIER-FIRST.md. A title-matched "cheaper elsewhere" is a
+            claim about a different product.
+
+            The ALLOW-LIST, not a free string. `compare.ts` explains why: the
+            namespace goes straight into a query, and an open passthrough lets a
+            caller enumerate every namespace we hold — a map of the catalogue's
+            provenance. Reusing the same list here keeps the two from drifting.
+          schema:
+            type: string
+            enum:
+              - discogs
+              - tcgplayer
+              - gtin
+              - style_code
+              - lego_set
+              - asin
+        - name: value
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: pagePriceCents
+          in: query
+          required: false
+          description: What the buyer is looking at, so "cheaper" means cheaper than THAT.
+          schema:
+            type: number
+        - name: currency
+          in: query
+          required: false
+          schema:
+            type: string
   /v1/buyer/offers:
     get:
       summary: Offers you have made, newest first (last 100).
@@ -22309,6 +23511,60 @@ paths:
           name: limit
           required: false
           description: Rows per page.
+        - name: brand
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: condition
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: subcategory
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: freeShipping
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: localPickup
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: deals
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: zip
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -22544,6 +23800,52 @@ paths:
           in: path
           name: slug
           required: true
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sub
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - title
+              - newest
+              - popular
+              - price_asc
+              - price_desc
+        - name: f
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: number
       responses:
         "200":
           description: OK
@@ -24637,6 +25939,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCartQuote
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCartQuoteRequest"
   /v1/buyer/gift-cards:
     get:
       summary: Gift cards you bought, newest first.
@@ -25052,6 +26360,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerMonitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerMonitorRequest"
   /v1/buyer/monitors/{id}/matches:
     get:
       summary: What this monitor has matched.
@@ -25165,6 +26479,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerMonitor
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerMonitorRequest"
     delete:
       summary: Delete a monitor.
       tags:
@@ -25477,6 +26797,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerAgentSessionTurn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerAgentSessionTurnRequest"
   /v1/buyer/agent/sessions/{id}/react:
     post:
       summary: Like or dislike an option; the next search leans toward likes and drops dislikes.
@@ -25532,6 +26858,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerAgentSessionReact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerAgentSessionReactRequest"
   /v1/buyer/agent/sessions/{id}/act:
     post:
       summary: "Act on an option: save, cart, alert, registry, price (real-sales check), offer (prepare / confirm), or buy (quote — complete with POST /api/v1/buyer/checkout). Needs the action’s own scope too."
@@ -25587,6 +26919,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerAgentSessionAct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerAgentSessionActRequest"
   /v1/buyer/checkout/controls:
     get:
       summary: What this key is allowed to spend.
@@ -25686,6 +27024,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerCheckoutControl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerCheckoutControlRequest"
   /v1/buyer/checkout:
     post:
       summary: Buy a listing without being present.
@@ -25736,6 +27080,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCheckoutRequest"
   /v1/buyer/scan:
     post:
       summary: Identify a physical item and find the cheapest place to buy it.
@@ -25786,6 +27136,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerScan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerScanRequest"
   /v1/buyer/scan/sessions:
     post:
       summary: Open a Live Shop session.
@@ -25836,6 +27192,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerScanSession
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerScanSessionRequest"
     get:
       summary: Your scanning trips, newest first.
       tags:
@@ -26047,6 +27409,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerIdentify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerIdentifyRequest"
   /v1/buyer/lockons:
     post:
       summary: Lock on to an object the buyer is holding.
@@ -26097,6 +27465,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerLockon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerLockonRequest"
   /v1/buyer/lockons/{id}/observe:
     post:
       summary: Add what this frame revealed, and get the current best answer.
@@ -26154,6 +27528,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerLockonObserve
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerLockonObserveRequest"
   /v1/buyer/lockons/{id}/confirm:
     post:
       summary: The buyer picked one of the candidates.
@@ -26211,6 +27591,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerLockonConfirm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerLockonConfirmRequest"
   /v1/buyer/offers/{id}/respond:
     post:
       summary: Answer a seller’s counteroffer — accept, decline, or counter back.
@@ -28416,6 +29802,61 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerGroupBuyLeave
+  /v1/buyer/group-buys/{id}/share-link:
+    get:
+      summary: "Share a group buy: { url (the pool with your refer-a-friend code), text (how many more units unlock the next price), imageUrl (its share card), refCode, next }. A friend who buys through it earns your refer-a-friend credit."
+      tags:
+        - Buyer
+      parameters:
+        - schema:
+            type: string
+          in: path
+          name: id
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBuyerGroupBuyShareLinkResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: getBuyerGroupBuyShareLink
   /v1/buyer/buybacks/{id}/request:
     post:
       summary: Ask Crossly to buy an item back under its buyback guarantee.
@@ -28575,6 +30016,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCartOptimizer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCartOptimizerRequest"
   /v1/buyer/collection/{id}/offer:
     get:
       summary: "What an item in your collection would fetch now: the top open bid on the market for the same variant, condition and grade, and Crossly’s instant offer in store credit when that is switched on (a quote valid for a limited time)."
@@ -28897,6 +30344,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerCollectionSetLeaderboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerCollectionSetLeaderboardRequest"
   /v1/buyer/listings/{slug}/cert:
     get:
       summary: "A graded listing’s cert, checked with the grader: the seller’s claim (grader, grade, cert number), status (verified, mismatch, not_found, or unchecked where the grader has no lookup), population and how many graded higher where the grader publishes them, and the grader’s own cert page."
@@ -29056,6 +30509,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerVaultList
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerVaultListRequest"
   /v1/buyer/vault/{id}/unlist:
     post:
       summary: Take a vault item off the market; it stays stored.
@@ -29166,6 +30625,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerVaultWithdraw
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerVaultWithdrawRequest"
   /v1/buyer/market/purchase-options:
     get:
       summary: "Before you bid or buy: whether the lowest ask is vault stock (keep it vaulted, or pay fastShipCents to rush it), and the grading runs a raw card can go straight to (pass gradeWith on the bid)."
@@ -29215,6 +30680,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: getBuyerMarketPurchaseOption
+      parameters:
+        - name: variantId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: condition
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - DS
+              - VNDS
+              - Used
   /v1/buyer/packs:
     get:
       summary: "Packs you can open: price, every tier with its published odds, what is left in it and its value range, and the expected value of one opening."
@@ -29362,6 +30842,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerPackFairnessRotate
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerPackFairnessRotateRequest"
   /v1/buyer/packs/{slug}:
     get:
       summary: "One pack: tiers and odds, items left, expected value, the chase items still in it."
@@ -29472,6 +30958,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerPackOpen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerPackOpenRequest"
   /v1/buyer/pack-openings:
     get:
       summary: "Your pulls: what you got, its value, sell-back status, and the fairness proof for each (the server seed once rotated)."
@@ -29685,6 +31177,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerListingTryOn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerListingTryOnRequest"
   /v1/buyer/try-ons:
     get:
       summary: "Your AI try-ons: the rendered images (labelled AI-generated wherever shown)."
@@ -30062,6 +31560,11 @@ paths:
           in: path
           name: code
           required: true
+        - name: uid
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -30161,6 +31664,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerPassportClaim
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerPassportClaimRequest"
   /v1/buyer/live-streams/{id}/lineup:
     get:
       summary: "What a live show will sell, in order: each item, its price, and whether it is still available."
@@ -30916,6 +32425,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerBoard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerBoardRequest"
   /v1/buyer/boards/shared/{token}:
     get:
       summary: A shared outfit board, by its link token.
@@ -31080,6 +32595,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerBoard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerBoardRequest"
     delete:
       summary: Delete a board.
       tags:
@@ -31189,6 +32710,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerBoardLayout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerBoardLayoutRequest"
   /v1/buyer/boards/{id}/items:
     post:
       summary: Add a listing (by slug) to a board, at the next free spot.
@@ -31244,6 +32771,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerBoardItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerBoardItemRequest"
   /v1/buyer/boards/{id}/items/{platformListingId}:
     delete:
       summary: Take a listing off a board.
@@ -31353,6 +32886,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: listBuyerHotspots
+      parameters:
+        - name: targetType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - story
+              - collection
+              - story_v1
+        - name: targetId
+          in: query
+          required: true
+          schema:
+            type: string
   /v1/buyer/clubs:
     get:
       summary: "Sellers’ loyalty clubs you belong to: your spend with each, your tier and its discount, and the next tier."
@@ -31663,6 +33211,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerHome
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerHomeRequest"
   /v1/buyer/home/layout:
     put:
       summary: "Arrange your home: the whole layout, checked against what you own."
@@ -31712,6 +33266,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerHomeLayout
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerHomeLayoutRequest"
   /v1/buyer/home/placeable:
     get:
       summary: "What you could place in your home: your items and delivered furniture."
@@ -31858,6 +33418,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerHomeBuilder
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerHomeBuilderRequest"
   /v1/buyer/home/guestbook/{id}:
     delete:
       summary: Hide a line from your home’s guestbook.
@@ -31958,6 +33524,110 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: listBuyerHomeBuilding
+  /v1/buyer/home/pets:
+    get:
+      summary: "Your companion pets in Crossly World: every pet, whether it is yours, how to earn it, and the one walking with you. Earned through quests and reputation, never sold."
+      tags:
+        - Buyer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBuyerHomePetResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: getBuyerHomePet
+  /v1/buyer/home/pets/active:
+    put:
+      summary: "Walk one of your pets with you in the world, or none (kind: null). Only a pet you have earned."
+      tags:
+        - Buyer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateBuyerHomePetActiveResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: updateBuyerHomePetActive
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerHomePetActiveRequest"
   /v1/buyer/loyalty:
     get:
       summary: "Your loyalty clubs: the tier you hold, progress and how to reach the next tier, the typed perks you hold now, and your history."
@@ -32171,6 +33841,176 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: deleteBuyerSellerLoyaltyJoin
+  /v1/buyer/loyalty/{clubId}/points:
+    get:
+      summary: "Your points history at a club: purchases, hunts, event check-ins, photo reviews, group buys and rewards you redeemed."
+      tags:
+        - Buyer
+      parameters:
+        - schema:
+            type: string
+          in: path
+          name: clubId
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListBuyerLoyaltyPointsResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: listBuyerLoyaltyPoints
+  /v1/buyer/loyalty/{clubId}/rewards:
+    get:
+      summary: "A club’s rewards shelf: what each reward costs in points, whether you can redeem it (and why not), stock left, and what you already redeemed."
+      tags:
+        - Buyer
+      parameters:
+        - schema:
+            type: string
+          in: path
+          name: clubId
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBuyerLoyaltyRewardResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: getBuyerLoyaltyReward
+  /v1/buyer/loyalty/{clubId}/rewards/{rewardId}/redeem:
+    post:
+      summary: "Spend points on a reward (Idempotency-Key required: a retry answers the same redemption). A price reward answers a single-use code."
+      tags:
+        - Buyer
+      parameters:
+        - schema:
+            type: string
+          in: path
+          name: clubId
+          required: true
+        - schema:
+            type: string
+          in: path
+          name: rewardId
+          required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateBuyerLoyaltyRewardRedeemResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: createBuyerLoyaltyRewardRedeem
   /v1/buyer/catalog/listings/{slug}/price:
     get:
       summary: The price today. When the seller has the same item live on another marketplace for less, this IS that price (`priceMatch` says where from), and `lowestAnywhere` lists the marketplaces it is guaranteed not to be cheaper on. `priceCheck` rates it against real sales of the same catalog item in the same condition over the last 180 days (great / good / fair / high, with the median and middle-half range in cents); null until there are 3+ sales from 2+ sellers.
@@ -32336,6 +34176,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCatalogListingVideoRequest
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCatalogListingVideoRequestRequest"
   /v1/buyer/catalog/listings/{slug}/videos:
     get:
       summary: Videos the seller recorded for this item on request, newest first, with the question each one answers.
@@ -32537,6 +34383,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRegistry
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRegistryRequest"
   /v1/buyer/registries/search:
     get:
       summary: Find a registry by its name or the registrant’s name. Current and recent registries only.
@@ -32586,6 +34438,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: listBuyerRegistrySearch
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
   /v1/buyer/registries/{id}:
     get:
       summary: "One of your registries: items with how many are wanted and bought."
@@ -32695,6 +34553,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerRegistry
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRegistryRequest"
     delete:
       summary: Delete a registry (and the wishlist behind it).
       tags:
@@ -32809,6 +34673,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: updateBuyerRegistryItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerRegistryItemRequest"
   /v1/buyer/registries/{id}/gifts:
     get:
       summary: "Your thank-you list: who bought what off the registry, and whether you have thanked them."
@@ -32924,6 +34794,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRegistryGiftThanked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRegistryGiftThankedRequest"
   /v1/buyer/registry/{token}:
     get:
       summary: "A registry as a guest sees it: items, how many are still wanted, and whether it can ship. Never the address."
@@ -33138,6 +35014,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerLayawayPay
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerLayawayPayRequest"
   /v1/buyer/layaways/{id}/cancel:
     post:
       summary: "Cancel a layaway: everything paid comes back except the layaway fee (10% of the price, at most $15)."
@@ -33195,7 +35077,7 @@ paths:
       operationId: createBuyerLayawayCancel
   /v1/buyer/catalog/listings/{slug}/rental:
     get:
-      summary: "Whether a listing is for rent: day and week rates, the refundable deposit, length limits, the turnaround buffer, and the dates already booked. null when it is not for rent."
+      summary: "Whether a listing is for rent: day and week rates, the refundable deposit, length limits, the turnaround buffer, the dates already booked, and `policy`: the store return and payment policies the rental inherits (return line, protections, arrival photos, claim window, accepted methods). null when it is not for rent."
       tags:
         - Buyer
       parameters:
@@ -33302,6 +35184,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCatalogListingRental
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCatalogListingRentalRequest"
   /v1/buyer/catalog/listings/{slug}/rental/quote:
     post:
       summary: "Price a rental: rent (the cheaper of by-the-day and by-the-week), both shipping legs once a ship-to is given, and the deposit. `problem` says why the dates can’t be booked."
@@ -33357,6 +35245,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerCatalogListingRentalQuote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerCatalogListingRentalRequest"
   /v1/buyer/rentals:
     get:
       summary: "Your rentals: dates, status (reserved, out, returned, claimed, closed, cancelled), the return label, and what happened to the deposit."
@@ -33516,6 +35410,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRentalClaimResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRentalClaimResponseRequest"
   /v1/buyer/rentals/eligibility:
     get:
       summary: "Can you rent right now: ID-verified (a photo ID and a matching selfie, once), the verified name rentals ship to, and your standing (one rental at a time until your first comes back; none after one that never did)."
@@ -33669,6 +35569,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRentalArrivalPhoto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRentalArrivalPhotoRequest"
   /v1/buyer/rentals/{id}:
     get:
       summary: "One of your rentals: timeline, payments, the return label, extension and buy-out terms."
@@ -33834,6 +35740,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRentalReturnShipped
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRentalReturnShippedRequest"
   /v1/buyer/rentals/{id}/extensions:
     post:
       summary: Ask for more days. Auto-approved extensions return a clientSecret to pay with Stripe.
@@ -33889,6 +35801,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerRentalExtension
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerRentalExtensionRequest"
   /v1/buyer/rentals/{id}/extensions/{extensionId}/pay:
     post:
       summary: Pay for an extension the seller approved → clientSecret.
@@ -34163,6 +36081,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerEventRsvp
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerEventRsvpRequest"
     delete:
       summary: Take back your RSVP.
       tags:
@@ -34376,6 +36300,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerPurchaseFit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerPurchaseFitRequest"
   /v1/buyer/size-memory/sizes:
     get:
       summary: The sizes learned from what you bought and kept, by kind of item (shoes, tops, bottoms, dresses, outerwear) and department.
