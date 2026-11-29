@@ -2,6 +2,33 @@
 
 Every release is a snapshot of the public Crossly OpenAPI specs; each entry lists the operations and models that were added, changed or removed. A removal is breaking and bumps the minor version while 0.x.
 
+## 0.2.1 (2026-11-29)
+
+Fetched from https://crossly.net/openapi: seller `2f82b76a9bf9`, buyer `db3c48c10810` (sha256 of the canonical JSON).
+
+### seller (Crossly Seller API, OpenAPI 3.0.3)
+
+**New operations** (1)
+
+- `getListingReadiness` (GET /v1/listings/{id}/readiness)
+
+**New models** (2)
+
+- `GetListingReadinessResponse`
+- `GetListingReadinessResponsePlatforms`
+
+**Changed models** (1)
+
+- `GetActionLogExportDownloadResponse`
+
+2937 operations, 6907 models.
+
+### buyer (Crossly Buyer API, OpenAPI 3.0.3)
+
+No operation or model changes (descriptions, metadata or ordering only).
+
+361 operations, 840 models.
+
 ## 0.2.0 (2026-11-28)
 
 Fetched from https://crossly.net/openapi: seller `361d4c3da7e6`, buyer `db3c48c10810` (sha256 of the canonical JSON). **Contains breaking changes.**

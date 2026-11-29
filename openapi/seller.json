@@ -55416,7 +55416,7 @@
             "type": "object",
             "additionalProperties": {}
           },
-          "__@asyncIterator@5986": {
+          "__@asyncIterator@5980": {
             "type": "object",
             "additionalProperties": {}
           }
@@ -55429,7 +55429,7 @@
           "pipeTo",
           "tee",
           "values",
-          "__@asyncIterator@5986"
+          "__@asyncIterator@5980"
         ],
         "additionalProperties": false
       },
@@ -74207,6 +74207,64 @@
         ],
         "additionalProperties": false,
         "nullable": true
+      },
+      "GetListingReadinessResponse": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetListingReadinessResponsePlatforms"
+            }
+          },
+          "listingId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready",
+          "platforms",
+          "listingId"
+        ],
+        "additionalProperties": false
+      },
+      "GetListingReadinessResponsePlatforms": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "What the marketplace still needs ([] when ready)."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "\"Can't list on Mercari: missing shipping charge and ship-from ZIP.\" — null when ready. Seller-safe text."
+          },
+          "fixPath": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where the seller fixes it (the first missing kind's policy page), null when ready."
+          }
+        },
+        "required": [
+          "platform",
+          "ready",
+          "missing"
+        ],
+        "additionalProperties": false
       },
       "GetListingResponse": {
         "type": "object",
@@ -229900,6 +229958,107 @@
           }
         },
         "operationId": "listListingDiscrepancies"
+      }
+    },
+    "/v1/listings/{id}/readiness": {
+      "get": {
+        "summary": "Check whether a listing has everything each marketplace requires before publishing.",
+        "tags": [
+          "Listings"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "platforms",
+            "required": false,
+            "description": "Comma-separated platform ids."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetListingReadinessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getListingReadiness"
       }
     },
     "/v1/orders": {
