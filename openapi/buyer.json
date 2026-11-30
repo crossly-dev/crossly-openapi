@@ -697,10 +697,10 @@
           "kind": {
             "type": "string",
             "enum": [
-              "inventory",
               "vault",
-              "portal",
               "token",
+              "inventory",
+              "portal",
               "purchase",
               "nft",
               "portfolio"
@@ -3970,10 +3970,10 @@
             "type": "string",
             "nullable": true
           },
-          "buyerUserId": {
+          "sellerUserId": {
             "type": "string"
           },
-          "sellerUserId": {
+          "buyerUserId": {
             "type": "string"
           },
           "answeredAt": {
@@ -3991,8 +3991,8 @@
           "createdAt",
           "status",
           "platformListingId",
-          "buyerUserId",
-          "sellerUserId"
+          "sellerUserId",
+          "buyerUserId"
         ],
         "additionalProperties": false
       },
@@ -4263,11 +4263,11 @@
             "type": "string",
             "nullable": true
           },
-          "amountCents": {
-            "type": "number"
-          },
           "sellerUserId": {
             "type": "string"
+          },
+          "amountCents": {
+            "type": "number"
           },
           "poReference": {
             "type": "string",
@@ -4302,8 +4302,8 @@
           "id",
           "createdAt",
           "status",
-          "amountCents",
           "sellerUserId",
+          "amountCents",
           "requesterUserId",
           "companyId"
         ],
@@ -6263,14 +6263,14 @@
           "kind": {
             "type": "string"
           },
+          "token": {
+            "type": "string"
+          },
           "message": {
             "type": "string",
             "nullable": true
           },
           "wishlistId": {
-            "type": "string"
-          },
-          "token": {
             "type": "string"
           },
           "eventDate": {
@@ -6288,8 +6288,8 @@
           "updatedAt",
           "ownerUserId",
           "kind",
-          "wishlistId",
-          "token"
+          "token",
+          "wishlistId"
         ],
         "additionalProperties": false
       },
@@ -6999,9 +6999,6 @@
             "type": "string",
             "nullable": true
           },
-          "buyerUserId": {
-            "type": "string"
-          },
           "sellerUserId": {
             "type": "string"
           },
@@ -7010,6 +7007,9 @@
             "items": {
               "$ref": "#/components/schemas/CreateBuyerWholesaleFreightRequestResponseDataLines"
             }
+          },
+          "buyerUserId": {
+            "type": "string"
           },
           "shipTo": {
             "type": "object",
@@ -7034,9 +7034,9 @@
           "createdAt",
           "updatedAt",
           "status",
-          "buyerUserId",
           "sellerUserId",
-          "lines"
+          "lines",
+          "buyerUserId"
         ],
         "additionalProperties": false
       },
@@ -9941,8 +9941,8 @@
             "type": "string",
             "enum": [
               "live",
-              "ended",
-              "upcoming"
+              "upcoming",
+              "ended"
             ]
           },
           "status": {
@@ -10507,10 +10507,10 @@
           "kind": {
             "type": "string",
             "enum": [
-              "inventory",
               "vault",
-              "portal",
               "token",
+              "inventory",
+              "portal",
               "purchase",
               "nft",
               "portfolio"
@@ -14547,8 +14547,8 @@
           "cycle": {
             "type": "string",
             "enum": [
-              "monthly",
-              "weekly"
+              "weekly",
+              "monthly"
             ]
           },
           "status": {
@@ -14905,8 +14905,8 @@
           "cycle": {
             "type": "string",
             "enum": [
-              "monthly",
-              "weekly"
+              "weekly",
+              "monthly"
             ]
           },
           "status": {
@@ -16404,8 +16404,8 @@
           "every": {
             "type": "string",
             "enum": [
-              "monthly",
-              "weekly"
+              "weekly",
+              "monthly"
             ]
           },
           "carryCents": {
@@ -19999,8 +19999,8 @@
             "type": "string",
             "enum": [
               "live",
-              "ended",
-              "upcoming"
+              "upcoming",
+              "ended"
             ]
           },
           "locationType": {
@@ -21129,6 +21129,9 @@
           },
           "pinned": {
             "type": "boolean"
+          },
+          "fromVault": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -21136,7 +21139,8 @@
           "position",
           "priceCents",
           "available",
-          "pinned"
+          "pinned",
+          "fromVault"
         ],
         "additionalProperties": false
       },
@@ -22697,6 +22701,66 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ListBuyerSizeMemorySizesItem"
+            },
+            "description": "The rows."
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty."
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ListBuyerStoreCreditItem": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "storeId": {
+            "type": "string"
+          },
+          "storeName": {
+            "type": "string"
+          },
+          "storeSlug": {
+            "type": "string"
+          },
+          "balanceCents": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "nextExpiryAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "accountId",
+          "storeId",
+          "storeName",
+          "storeSlug",
+          "balanceCents",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "ListBuyerStoreCreditResponse": {
+        "type": "object",
+        "description": "The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListBuyerStoreCreditItem"
             },
             "description": "The rows."
           },
@@ -24367,8 +24431,8 @@
           "every": {
             "type": "string",
             "enum": [
-              "monthly",
-              "weekly"
+              "weekly",
+              "monthly"
             ]
           },
           "carryCents": {
@@ -50712,6 +50776,87 @@
           }
         },
         "operationId": "createBuyerLoyaltyRewardRedeem"
+      }
+    },
+    "/v1/buyer/store-credit": {
+      "get": {
+        "summary": "Your store credit at every store you hold some: balance and when the soonest part expires. It is spent automatically on that store’s items at checkout.",
+        "tags": [
+          "Buyer"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBuyerStoreCreditResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listBuyerStoreCredit"
       }
     },
     "/v1/buyer/catalog/listings/{slug}/price": {

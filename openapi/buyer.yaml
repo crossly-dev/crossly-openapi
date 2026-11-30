@@ -514,10 +514,10 @@ components:
         kind:
           type: string
           enum:
-            - inventory
             - vault
-            - portal
             - token
+            - inventory
+            - portal
             - purchase
             - nft
             - portfolio
@@ -2931,9 +2931,9 @@ components:
         note:
           type: string
           nullable: true
-        buyerUserId:
-          type: string
         sellerUserId:
+          type: string
+        buyerUserId:
           type: string
         answeredAt:
           type: string
@@ -2947,8 +2947,8 @@ components:
         - createdAt
         - status
         - platformListingId
-        - buyerUserId
         - sellerUserId
+        - buyerUserId
       additionalProperties: false
     CreateBuyerCheckoutRequest:
       type: object
@@ -3164,10 +3164,10 @@ components:
         note:
           type: string
           nullable: true
-        amountCents:
-          type: number
         sellerUserId:
           type: string
+        amountCents:
+          type: number
         poReference:
           type: string
           nullable: true
@@ -3193,8 +3193,8 @@ components:
         - id
         - createdAt
         - status
-        - amountCents
         - sellerUserId
+        - amountCents
         - requesterUserId
         - companyId
       additionalProperties: false
@@ -4643,12 +4643,12 @@ components:
           type: string
         kind:
           type: string
+        token:
+          type: string
         message:
           type: string
           nullable: true
         wishlistId:
-          type: string
-        token:
           type: string
         eventDate:
           type: string
@@ -4662,8 +4662,8 @@ components:
         - updatedAt
         - ownerUserId
         - kind
-        - wishlistId
         - token
+        - wishlistId
       additionalProperties: false
     CreateBuyerRentalArrivalPhotoRequest:
       type: object
@@ -5159,14 +5159,14 @@ components:
         note:
           type: string
           nullable: true
-        buyerUserId:
-          type: string
         sellerUserId:
           type: string
         lines:
           type: array
           items:
             $ref: "#/components/schemas/CreateBuyerWholesaleFreightRequestResponseDataLines"
+        buyerUserId:
+          type: string
         shipTo:
           type: object
           nullable: true
@@ -5185,9 +5185,9 @@ components:
         - createdAt
         - updatedAt
         - status
-        - buyerUserId
         - sellerUserId
         - lines
+        - buyerUserId
       additionalProperties: false
     CreateBuyerWholesaleFreightRequestResponseDataLines:
       type: object
@@ -7266,8 +7266,8 @@ components:
           type: string
           enum:
             - live
-            - ended
             - upcoming
+            - ended
         status:
           type: string
         locationType:
@@ -7668,10 +7668,10 @@ components:
         kind:
           type: string
           enum:
-            - inventory
             - vault
-            - portal
             - token
+            - inventory
+            - portal
             - purchase
             - nft
             - portfolio
@@ -10566,8 +10566,8 @@ components:
         cycle:
           type: string
           enum:
-            - monthly
             - weekly
+            - monthly
         status:
           type: string
           enum:
@@ -10827,8 +10827,8 @@ components:
         cycle:
           type: string
           enum:
-            - monthly
             - weekly
+            - monthly
         status:
           type: string
           enum:
@@ -11918,8 +11918,8 @@ components:
         every:
           type: string
           enum:
-            - monthly
             - weekly
+            - monthly
         carryCents:
           type: number
         maxPremiumBps:
@@ -14550,8 +14550,8 @@ components:
           type: string
           enum:
             - live
-            - ended
             - upcoming
+            - ended
         locationType:
           type: string
         goingCount:
@@ -15362,12 +15362,15 @@ components:
           type: boolean
         pinned:
           type: boolean
+        fromVault:
+          type: boolean
       required:
         - platformListingId
         - position
         - priceCents
         - available
         - pinned
+        - fromVault
       additionalProperties: false
     ListBuyerLiveStreamLineupResponse:
       type: object
@@ -16499,6 +16502,49 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ListBuyerSizeMemorySizesItem"
+          description: The rows.
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+        meta:
+          type: object
+          additionalProperties: true
+          description: Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty.
+      required:
+        - data
+    ListBuyerStoreCreditItem:
+      type: object
+      properties:
+        accountId:
+          type: string
+        storeId:
+          type: string
+        storeName:
+          type: string
+        storeSlug:
+          type: string
+        balanceCents:
+          type: number
+        currency:
+          type: string
+        nextExpiryAt:
+          type: string
+          nullable: true
+      required:
+        - accountId
+        - storeId
+        - storeName
+        - storeSlug
+        - balanceCents
+        - currency
+      additionalProperties: false
+    ListBuyerStoreCreditResponse:
+      type: object
+      description: The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint.
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ListBuyerStoreCreditItem"
           description: The rows.
         pagination:
           $ref: "#/components/schemas/Pagination"
@@ -17722,8 +17768,8 @@ components:
         every:
           type: string
           enum:
-            - monthly
             - weekly
+            - monthly
         carryCents:
           type: number
         maxPremiumBps:
@@ -34011,6 +34057,55 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
       operationId: createBuyerLoyaltyRewardRedeem
+  /v1/buyer/store-credit:
+    get:
+      summary: "Your store credit at every store you hold some: balance and when the soonest part expires. It is spent automatically on that store’s items at checkout."
+      tags:
+        - Buyer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListBuyerStoreCreditResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      operationId: listBuyerStoreCredit
   /v1/buyer/catalog/listings/{slug}/price:
     get:
       summary: The price today. When the seller has the same item live on another marketplace for less, this IS that price (`priceMatch` says where from), and `lowestAnywhere` lists the marketplaces it is guaranteed not to be cheaper on. `priceCheck` rates it against real sales of the same catalog item in the same condition over the last 180 days (great / good / fair / high, with the median and middle-half range in cents); null until there are 3+ sales from 2+ sellers.
