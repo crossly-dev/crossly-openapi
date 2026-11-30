@@ -113,6 +113,11 @@ The specs are generated from the Crossly API's route schemas. Report a wrong or 
 because the next sync replaces them, but they are a fine way to show the fix. Security reports: use
 [private vulnerability reporting](https://github.com/crossly-dev/crossly-openapi/security/advisories/new).
 
+## Links
+
+- [Create a free Crossly account](https://crossly.net/register)
+- [Documentation](https://crossly.net/docs)
+
 ## License
 
 [MIT](LICENSE)
