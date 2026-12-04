@@ -16,7 +16,7 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@redocly/cli": "2.84.0",
-    "@scalar/api-reference": "1.85.0"
+    "@redocly/cli": "2.86.0",
+    "@scalar/api-reference": "1.86.0"
   }
 }
