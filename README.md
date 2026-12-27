@@ -1,38 +1,24 @@
-# Crossly OpenAPI specs
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">Crossly OpenAPI specs</h1>
+<p align="center">Public OpenAPI 3.0 specs for the Crossly seller and buyer APIs, versioned daily with a changelog and signed releases.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly-api.svg" alt="Crossly API" height="28"></a><br>
+  <a href="https://github.com/crossly-dev/crossly-openapi/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-openapi/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/crossly-dev/crossly-openapi/actions/workflows/release.yml"><img src="https://github.com/crossly-dev/crossly-openapi/actions/workflows/release.yml/badge.svg" alt="release"></a>
+  <a href="https://github.com/crossly-dev/crossly-openapi/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-openapi" alt="License"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/api-sdks">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-[![release](https://github.com/crossly-dev/crossly-openapi/actions/workflows/release.yml/badge.svg)](https://github.com/crossly-dev/crossly-openapi/actions/workflows/release.yml) [![ci](https://github.com/crossly-dev/crossly-openapi/actions/workflows/ci.yml/badge.svg)](https://github.com/crossly-dev/crossly-openapi/actions/workflows/ci.yml) [![latest](https://img.shields.io/github/v/release/crossly-dev/crossly-openapi?label=spec)](https://github.com/crossly-dev/crossly-openapi/releases/latest) [![reference](https://img.shields.io/badge/docs-reference-3b5bdb)](https://crossly-dev.github.io/crossly-openapi/) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+## Quick start
 
-The public [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) descriptions of the [Crossly](https://crossly.net) API,
-versioned in git. Crossly is a multi-marketplace crossposting platform for resellers: list once, sell on every
-marketplace, and manage inventory, orders and shipping in one place.
-
-| file | API | auth |
-|---|---|---|
-| [`openapi/seller.json`](openapi/seller.json) · [`.yaml`](openapi/seller.yaml) | **Seller**: your store, inventory, listings, crossposting, orders, shipping, analytics, webhooks | Personal Access Token (`crossly_pat_…`, Settings → Developer) or a seller OAuth token |
-| [`openapi/buyer.json`](openapi/buyer.json) · [`.yaml`](openapi/buyer.yaml) | **Buyer**: catalog search, cart, checkout, orders, wishlists, offers, cashback | Buyer OAuth token (`crossly_oat_…`) with `buyer:*` scopes |
-
-Both use the server `https://crossly.net/api` and bearer authentication. The two tokens are not interchangeable.
-
-**Browse the reference:** <https://crossly-dev.github.io/crossly-openapi/>
-
-## How it updates
-
-A [daily workflow](.github/workflows/release.yml) fetches `https://crossly.net/openapi/{seller,buyer}.json`. When the
-sha256 of either spec's canonical JSON (keys sorted) differs from [`state.json`](state.json), it:
-
-1. writes the JSON and YAML copies into `openapi/`,
-2. prepends a [CHANGELOG](CHANGELOG.md) entry listing the operations and models that were added, changed or removed,
-3. bumps the version (a removed operation or model is **breaking**: minor bump while 0.x, major after 1.0; anything
-   else is a patch),
-4. commits, tags `vX.Y.Z`, and creates a [GitHub Release](https://github.com/crossly-dev/crossly-openapi/releases)
-   with the four spec files and `SHA256SUMS`, each with signed SLSA build provenance,
-5. rebuilds the reference site.
-
-A reordering that does not change the canonical JSON is not a release. "Changed" means anything other than the
-summary or description of an operation, or anything at all in a model; a changed operation can still be breaking (a
-new required field), so read the entry when upgrading.
-
-## Download a pinned version
+Download a spec from the latest release, from a pinned release, or from git at a tag:
 
 ```sh
 # latest
@@ -49,6 +35,38 @@ Verify that a file came from this repository's release workflow:
 gh attestation verify seller.json --repo crossly-dev/crossly-openapi
 sha256sum -c SHA256SUMS --ignore-missing
 ```
+
+## Overview
+
+The public [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3) descriptions of the [Crossly](https://crossly.net) API,
+versioned in git. Crossly is a multi-marketplace crossposting platform for resellers: list once, sell on every
+marketplace, and manage inventory, orders and shipping in one place.
+
+| file | API | auth |
+|---|---|---|
+| [`openapi/seller.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.json) · [`.yaml`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.yaml) | **Seller**: your store, inventory, listings, crossposting, orders, shipping, analytics, webhooks | Personal Access Token (`crossly_pat_…`, Settings → Developer) or a seller OAuth token |
+| [`openapi/buyer.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/buyer.json) · [`.yaml`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/buyer.yaml) | **Buyer**: catalog search, cart, checkout, orders, wishlists, offers, cashback | Buyer OAuth token (`crossly_oat_…`) with `buyer:*` scopes |
+
+Both use the server `https://crossly.net/api` and bearer authentication. The two tokens are not interchangeable.
+
+**Browse the reference:** <https://crossly-dev.github.io/crossly-openapi/>
+
+## How it updates
+
+A [daily workflow](https://github.com/crossly-dev/crossly-openapi/blob/main/.github/workflows/release.yml) fetches `https://crossly.net/openapi/{seller,buyer}.json`. When the
+sha256 of either spec's canonical JSON (keys sorted) differs from [`state.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/state.json), it:
+
+1. writes the JSON and YAML copies into `openapi/`,
+2. prepends a [CHANGELOG](https://github.com/crossly-dev/crossly-openapi/blob/main/CHANGELOG.md) entry listing the operations and models that were added, changed or removed,
+3. bumps the version (a removed operation or model is **breaking**: minor bump while 0.x, major after 1.0; anything
+   else is a patch),
+4. commits, tags `vX.Y.Z`, and creates a [GitHub Release](https://github.com/crossly-dev/crossly-openapi/releases)
+   with the four spec files and `SHA256SUMS`, each with signed SLSA build provenance,
+5. rebuilds the reference site.
+
+A reordering that does not change the canonical JSON is not a release. "Changed" means anything other than the
+summary or description of an operation, or anything at all in a model; a changed operation can still be breaking (a
+new required field), so read the entry when upgrading.
 
 ## Generate your own client
 
@@ -120,4 +138,14 @@ because the next sync replaces them, but they are a fine way to show the fix. Se
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/crossly-dev/crossly-openapi/blob/main/LICENSE)
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
