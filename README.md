@@ -44,7 +44,7 @@ marketplace, and manage inventory, orders and shipping in one place.
 
 | file | API | auth |
 |---|---|---|
-| [`openapi/seller.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.json) · [`.yaml`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.yaml) | **Seller**: your store, inventory, listings, crossposting, orders, shipping, analytics, webhooks | Personal Access Token (`crossly_pat_…`, Settings → Developer) or a seller OAuth token |
+| [`openapi/seller.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.json) · [`.yaml`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/seller.yaml) | **Seller**: your store, inventory, listings, crossposting, orders, shipping, analytics, webhooks | Personal Access Token (`crossly_pat_…`, Settings → API & developers → Personal Access Tokens) or a seller OAuth token |
 | [`openapi/buyer.json`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/buyer.json) · [`.yaml`](https://github.com/crossly-dev/crossly-openapi/blob/main/openapi/buyer.yaml) | **Buyer**: catalog search, cart, checkout, orders, wishlists, offers, cashback | Buyer OAuth token (`crossly_oat_…`) with `buyer:*` scopes |
 
 Both use the server `https://crossly.net/api` and bearer authentication. The two tokens are not interchangeable.
