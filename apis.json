@@ -1,0 +1,72 @@
+{
+  "aid": "crossly.net:crossly",
+  "name": "Crossly",
+  "description": "Crossly is a crosslisting and inventory platform for resellers. Its public REST API covers inventory, listings, crossposting, orders, shipping, analytics and webhooks for sellers, and catalog, cart, checkout, orders, wishlists, offers and cashback for buyers. SDKs, a CLI and an MCP server are published as open source under the crossly-dev GitHub organization.",
+  "image": "https://crossly.net/logo.png",
+  "url": "https://raw.githubusercontent.com/crossly-dev/crossly-openapi/main/apis.json",
+  "created": "2026-12-27",
+  "modified": "2026-12-27",
+  "type": "Index",
+  "kind": "company",
+  "tags": ["Crosslisting", "Inventory", "Ecommerce", "Resale", "MCP"],
+  "specificationVersion": "0.26",
+  "apis": [
+    {
+      "aid": "crossly.net:seller-api",
+      "name": "Crossly Seller API",
+      "description": "Seller-facing REST API: store, inventory, listings, crossposting, orders, shipping, analytics and webhooks. Authenticated with a Personal Access Token (crossly_pat_...) or a seller OAuth token, sent as a bearer token.",
+      "image": "https://crossly.net/logo.png",
+      "humanUrl": "https://crossly.net/docs",
+      "baseUrl": "https://crossly.net/api",
+      "version": "1.0.0",
+      "tags": ["Crosslisting", "Inventory", "Listings", "Orders", "Webhooks"],
+      "properties": [
+        { "type": "OpenAPI", "name": "Seller OpenAPI 3.0 (JSON)", "url": "https://raw.githubusercontent.com/crossly-dev/crossly-openapi/main/openapi/seller.json", "mediaType": "application/json" },
+        { "type": "OpenAPI", "name": "Seller OpenAPI 3.0 (YAML)", "url": "https://raw.githubusercontent.com/crossly-dev/crossly-openapi/main/openapi/seller.yaml", "mediaType": "application/yaml" },
+        { "type": "APIReference", "name": "Interactive API reference", "url": "https://crossly-dev.github.io/crossly-openapi/" },
+        { "type": "Documentation", "name": "Crossly documentation", "url": "https://crossly.net/docs" },
+        { "type": "GettingStarted", "name": "API quickstart", "url": "https://crossly.net/docs/api-quickstart" },
+        { "type": "SDKs", "name": "SDKs and client libraries", "url": "https://crossly.net/docs/api-sdks" },
+        { "type": "MCPServer", "name": "Hosted MCP server (OAuth sign-in)", "url": "https://crossly.net/mcp" },
+        { "type": "Documentation", "name": "MCP and AI agent guide", "url": "https://crossly.net/docs/mcp-agent" },
+        { "type": "CLI", "name": "Crossly CLI", "url": "https://github.com/crossly-dev/crossly-cli" },
+        { "type": "ChangeLog", "name": "OpenAPI changelog", "url": "https://github.com/crossly-dev/crossly-openapi/blob/main/CHANGELOG.md" },
+        { "type": "Signup", "name": "Create a Crossly account", "url": "https://crossly.net/register" },
+        { "type": "TermsOfService", "name": "Terms", "url": "https://crossly.net/legal/terms" },
+        { "type": "PrivacyPolicy", "name": "Privacy policy", "url": "https://crossly.net/legal/privacy" }
+      ]
+    },
+    {
+      "aid": "crossly.net:buyer-api",
+      "name": "Crossly Buyer API",
+      "description": "Buyer-facing REST API: catalog search, cart, checkout, orders, wishlists, offers and cashback. Authenticated with a buyer OAuth token (crossly_oat_...) carrying buyer:* scopes; seller tokens do not work on it.",
+      "image": "https://crossly.net/logo.png",
+      "humanUrl": "https://crossly.net/docs",
+      "baseUrl": "https://crossly.net/api",
+      "version": "1.0.0",
+      "tags": ["Catalog", "Cart", "Checkout", "Orders"],
+      "properties": [
+        { "type": "OpenAPI", "name": "Buyer OpenAPI 3.0 (JSON)", "url": "https://raw.githubusercontent.com/crossly-dev/crossly-openapi/main/openapi/buyer.json", "mediaType": "application/json" },
+        { "type": "OpenAPI", "name": "Buyer OpenAPI 3.0 (YAML)", "url": "https://raw.githubusercontent.com/crossly-dev/crossly-openapi/main/openapi/buyer.yaml", "mediaType": "application/yaml" },
+        { "type": "APIReference", "name": "Interactive API reference", "url": "https://crossly-dev.github.io/crossly-openapi/" },
+        { "type": "Documentation", "name": "Crossly documentation", "url": "https://crossly.net/docs" },
+        { "type": "SDKs", "name": "SDKs and client libraries", "url": "https://crossly.net/docs/api-sdks" }
+      ]
+    }
+  ],
+  "common": [
+    { "type": "GitHubOrg", "name": "crossly-dev on GitHub", "url": "https://github.com/crossly-dev" },
+    { "type": "Repository", "name": "OpenAPI specs repository", "url": "https://github.com/crossly-dev/crossly-openapi" },
+    { "type": "Repository", "name": "TypeScript SDK", "url": "https://github.com/crossly-dev/crossly-sdk" },
+    { "type": "Repository", "name": "Python SDK", "url": "https://github.com/crossly-dev/crossly-python" },
+    { "type": "Repository", "name": "MCP server", "url": "https://github.com/crossly-dev/crossly-mcp" },
+    { "type": "Repository", "name": "CLI", "url": "https://github.com/crossly-dev/crossly-cli" },
+    { "type": "Repository", "name": "Documentation source", "url": "https://github.com/crossly-dev/crossly-docs" },
+    { "type": "License", "name": "MIT License (SDKs and specs repositories)", "url": "https://github.com/crossly-dev/crossly-openapi/blob/main/LICENSE" },
+    { "type": "Support", "name": "Support email", "url": "mailto:support@crossly.net" },
+    { "type": "Website", "name": "Crossly", "url": "https://crossly.net" }
+  ],
+  "maintainers": [
+    { "FN": "Crossly", "email": "support@crossly.net", "url": "https://crossly.net", "X-github": "crossly-dev" }
+  ]
+}
